@@ -26,7 +26,7 @@ const featured = projects.filter((p) => p.featured);
 
     <section class="featured" aria-label="Featured projects">
       {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
-      <a class="see-more" href="/work"><span>see more →</span></a>
+      <a class="see-more" href="/work"><span>more work →</span></a>
     </section>
   </div>
 </BaseLayout>
@@ -145,13 +145,13 @@ const featured = projects.filter((p) => p.featured);
     justify-content: space-between;
     column-gap: var(--space-8);
     padding-top: var(--space-8);
-    padding-bottom: var(--space-10);
+    padding-bottom: var(--space-8); /* page ends just below "more work" */
   }
 
   /* Left column stays put while the cards scroll (desktop) */
   .intro-inner {
     position: sticky;
-    top: var(--space-8);
+    top: calc(94px + var(--space-8)); /* stays where it starts, clear of the nav bar */
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -173,7 +173,7 @@ const featured = projects.filter((p) => p.featured);
     position: relative;
     display: inline-block;
     cursor: grab;
-    width: 0.47em;
+    width: 0.345em; /* about the gap a real "i" would leave between g and c */
   }
   .magic-i__letter {
     color: transparent;
@@ -185,9 +185,11 @@ const featured = projects.filter((p) => p.featured);
     position: absolute;
     transform-origin: 50% 90%;
     will-change: transform;
-    left: 0.04em;
-    bottom: 0.255em;
-    width: 0.503em;
+    /* stem centered between the g and c, sitting on the baseline,
+       and as tall as the lowercase letters (x-height); the star sits above like an i-dot */
+    left: 0.03em;
+    bottom: 0.258em;
+    width: 0.4205em;
     max-width: none;
     height: auto;
     overflow: visible;
