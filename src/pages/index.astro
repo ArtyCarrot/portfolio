@@ -35,7 +35,7 @@ const featured = projects.filter((p) => p.featured);
   import { createFloatText } from '../scripts/float-text';
 
   // Micro interaction: the "i" in "magic" is a wand.
-  // Click it and it becomes your cursor. Click its empty spot (or press Esc) to put it back.
+  // Click it and it becomes your cursor. Click anywhere (or press Esc) to put it back.
   // On touch screens there's no cursor, so a tap just makes it wiggle.
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const slot = document.querySelector<HTMLElement>('.magic-i');
@@ -72,6 +72,13 @@ const featured = projects.filter((p) => p.featured);
 
     const onMove = (e: PointerEvent) => { target = { x: e.clientX, y: e.clientY }; };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') putBack(); };
+    // While holding the wand, any click puts it back (and doesn't open whatever was under it)
+    const onClickAnywhere = (e: MouseEvent) => {
+      if (!wand) { window.removeEventListener('click', onClickAnywhere, true); return; } // never block clicks by mistake
+      e.preventDefault();
+      e.stopPropagation();
+      putBack();
+    };
 
     const pickUp = (e: PointerEvent | MouseEvent) => {
       const r = doodle.getBoundingClientRect();
@@ -97,6 +104,8 @@ const featured = projects.filter((p) => p.featured);
       document.documentElement.classList.add('holding-wand');
       window.addEventListener('pointermove', onMove);
       window.addEventListener('keydown', onKey);
+      // wait a tick so the click that picked the wand up doesn't also drop it
+      setTimeout(() => { if (wand) window.addEventListener('click', onClickAnywhere, true); }, 0);
       if (!reduce.matches) float.start();
       raf = requestAnimationFrame(render);
     };
@@ -105,6 +114,7 @@ const featured = projects.filter((p) => p.featured);
       if (!wand) return;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onClickAnywhere, true);
       document.documentElement.classList.remove('holding-wand');
       cancelAnimationFrame(raf);
       float.stop();
@@ -293,4 +303,7 @@ const featured = projects.filter((p) => p.featured);
   /* letters that float near the wand (only exist while it's held) */
   .float-word { display: inline-block; position: relative; white-space: nowrap; }
   .float-ch { display: inline-block; will-change: transform; }
+  /* freed letters float above everything and don't get in the way of clicks */
+  .float-ch.is-free { position: relative; z-index: 60; pointer-events: none; }
+  html.holding-wand .intro-inner { z-index: 55; }
 </style>

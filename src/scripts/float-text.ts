@@ -1,5 +1,8 @@
-// "Levitation" for the magic wand: while the wand is held, letters near its star
-// float up and bob gently, then drift back into place once the wand moves on.
+// "Levitation" for the magic wand. While the wand is held:
+//  - letters near its star lift and bob gently
+//  - letters the star actually touches break free and drift around the screen
+//    with no gravity, softly bouncing off the edges
+// When the wand goes back, every letter glides home.
 // Text is only split into letters while the wand is in hand, and put back exactly
 // as it was afterwards, so normal reading (and screen readers) never see the split.
 
@@ -16,6 +19,9 @@ const TARGETS = [
 const RADIUS = 110; // px around the star that feels the magic
 const LIFT = 16; // max px a letter floats up
 const SPRING = 0.12; // how quickly letters follow (0..1)
+const TOUCH = 30; // px from the star that sets a letter free
+const HOME_SPRING = 0.07; // how quickly freed letters glide home at the end
+const DRIFT_MIN = 0.4; // freed letters never fully stop (px per frame)
 
 interface Letter {
   el: HTMLElement;
@@ -26,6 +32,10 @@ interface Letter {
   y: number;
   x: number;
   r: number;
+  free: boolean;
+  vx: number;
+  vy: number;
+  vr: number;
 }
 interface Run { wrapper: HTMLElement; original: Text }
 
@@ -85,6 +95,7 @@ export function createFloatText() {
         oy: el.offsetTop + el.offsetHeight / 2,
         phase: i * 0.7,
         x: 0, y: 0, r: 0,
+        free: false, vx: 0, vy: 0, vr: 0,
       });
     });
     dirty = true;
@@ -109,30 +120,79 @@ export function createFloatText() {
     const time = t / 1000;
     let moving = false;
 
+    const W = window.innerWidth, H = window.innerHeight;
+
     for (const l of letters) {
       const w = words.get(l.word)!;
-      let f = 0;
-      if (tip) {
-        const dx = w.left + l.ox - tip.x;
-        const dy = w.top + l.oy - tip.y;
-        const d = Math.hypot(dx, dy);
-        if (d < RADIUS) f = 1 - d / RADIUS;
+      const hx = w.left + l.ox; // where the letter lives
+      const hy = w.top + l.oy;
+      let d = Infinity;
+      if (tip) d = Math.hypot(hx + l.x - tip.x, hy + l.y - tip.y);
+
+      if (l.free && active) {
+        // zero-gravity drift around the screen
+        l.vx *= 0.985; l.vy *= 0.985; l.vr *= 0.98;
+        const sp = Math.hypot(l.vx, l.vy);
+        if (sp < DRIFT_MIN) {
+          const a = sp ? Math.atan2(l.vy, l.vx) : l.phase;
+          l.vx = Math.cos(a) * DRIFT_MIN; l.vy = Math.sin(a) * DRIFT_MIN;
+        }
+        if (Math.abs(l.vr) < 0.3) l.vr = l.vr < 0 ? -0.3 : 0.3;
+        l.x += l.vx; l.y += l.vy + Math.sin(time * 2 + l.phase) * 0.15; l.r += l.vr;
+        // soft bounce off the screen edges
+        const px = hx + l.x, py = hy + l.y;
+        if (px < 12 && l.vx < 0) l.vx = -l.vx;
+        if (px > W - 12 && l.vx > 0) l.vx = -l.vx;
+        if (py < 12 && l.vy < 0) l.vy = -l.vy;
+        if (py > H - 12 && l.vy > 0) l.vy = -l.vy;
+        // the wand can nudge floating letters too
+        if (d < TOUCH * 1.5) {
+          const k = (TOUCH * 1.5 - d) / (TOUCH * 1.5);
+          l.vx += ((px - tip!.x) / (d || 1)) * k * 1.5;
+          l.vy += ((py - tip!.y) / (d || 1)) * k * 1.5;
+        }
+        l.el.style.transform = `translate(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px) rotate(${l.r.toFixed(1)}deg)`;
+        moving = true;
+        continue;
       }
-      const ease = f * f * (3 - 2 * f); // smooth falloff
-      const ty = ease ? -ease * LIFT + Math.sin(time * 3 + l.phase) * 3 * ease : 0;
-      const tx = ease ? Math.sin(time * 2 + l.phase * 1.7) * 2 * ease : 0;
-      const tr = ease ? Math.sin(time * 2.5 + l.phase) * 8 * ease : 0;
 
-      l.y += (ty - l.y) * SPRING;
-      l.x += (tx - l.x) * SPRING;
-      l.r += (tr - l.r) * SPRING;
+      if (!l.free && active && d < TOUCH) {
+        // touched by the star: break free, pushed away from it
+        l.free = true;
+        l.el.classList.add('is-free');
+        const ang = Math.atan2(hy + l.y - tip!.y, hx + l.x - tip!.x) + (Math.random() - 0.5) * 1.2;
+        const speed = 2 + Math.random() * 2;
+        l.vx = Math.cos(ang) * speed;
+        l.vy = Math.sin(ang) * speed - 1;
+        l.vr = (Math.random() - 0.5) * 6;
+        moving = true;
+        continue;
+      }
 
-      if (Math.abs(l.y) > 0.05 || Math.abs(l.x) > 0.05 || Math.abs(l.r) > 0.05) {
+      let tx = 0, ty = 0, tr = 0, k = SPRING;
+      if (l.free) {
+        // wand put back: glide home, keep a little spin until it lands
+        k = HOME_SPRING;
+        tr = 0;
+      } else if (tip && d < RADIUS) {
+        const f = 1 - d / RADIUS;
+        const ease = f * f * (3 - 2 * f); // smooth falloff
+        ty = -ease * LIFT + Math.sin(time * 3 + l.phase) * 3 * ease;
+        tx = Math.sin(time * 2 + l.phase * 1.7) * 2 * ease;
+        tr = Math.sin(time * 2.5 + l.phase) * 8 * ease;
+      }
+
+      l.y += (ty - l.y) * k;
+      l.x += (tx - l.x) * k;
+      l.r += (tr - l.r) * k;
+
+      if (Math.abs(l.y) > 0.3 || Math.abs(l.x) > 0.3 || Math.abs(l.r) > 0.3) {
         l.el.style.transform = `translate(${l.x.toFixed(2)}px, ${l.y.toFixed(2)}px) rotate(${l.r.toFixed(2)}deg)`;
         moving = true;
       } else if (l.el.style.transform) {
         l.el.style.transform = '';
         l.x = l.y = l.r = 0;
+        if (l.free) { l.free = false; l.el.classList.remove('is-free'); }
       }
     }
 
@@ -174,7 +234,7 @@ export function createFloatText() {
       onSettled = done ?? null;
       // backup: if the tab is hidden, animation frames pause, so don't wait on them
       clearTimeout(backup);
-      backup = window.setTimeout(finish, 1500);
+      backup = window.setTimeout(finish, 3000);
     },
   };
 }
