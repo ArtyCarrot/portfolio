@@ -1,0 +1,47 @@
+:root {
+  /* Primitives */
+  --white: #FFFFFF;  --black: #111111;
+  --gray-50: #F8F8F8; --gray-100: #EEEEEE; --gray-200: #E5E5E5; --gray-300: #D9D9D9; --gray-400: #B4B4B4; --gray-600: #6B6B6B;
+  --teal-500: #89C2C9; --teal-700: #3F7F87;
+  --orange-500: #FF842E; --orange-700: #D9621A;
+  --yellow-100: #FEF0D4; --yellow-500: #FCAA1B;
+  --red-500: #D74053;
+
+  /* Semantic colors (use these in components) */
+  --color-bg-page: var(--white);
+  --color-bg-surface: var(--gray-50);
+  --color-bg-placeholder: var(--gray-100);
+  --color-bg-highlight: var(--yellow-100);
+  --color-bg-inverse: var(--black);
+  --color-text-primary: var(--black);
+  --color-text-muted: var(--gray-600);
+  --color-text-inverse: var(--white);
+  --color-text-link: var(--teal-700);
+  --color-border-default: var(--gray-200);
+  --color-border-strong: var(--black);
+  --color-icon-default: var(--black);
+  --color-icon-subtle: var(--gray-400);
+  --color-icon-star: var(--gray-300);
+  --color-accent-teal: var(--teal-500);
+  --color-accent-orange: var(--orange-500);   /* logo, quote box border, hover star. NOT for text */
+  --color-accent-yellow: var(--yellow-500);
+  --color-accent-orange-hover: var(--orange-700); /* use this for orange TEXT highlights (passes contrast) */
+  --color-status-error: var(--red-500);
+
+  /* Spacing (8pt system) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 40px; --space-8: 56px; --space-9: 80px; --space-10: 120px;
+  --page-margin: 88px; /* desktop */
+
+  /* Radius */
+  --radius-md: 12px; --radius-card: 30px; --radius-pill: 999px;
+
+  /* Type */
+  --font: "Outfit", system-ui, sans-serif;
+
+  /* Layout */
+  --content-max: 1297px; /* Figma "Home Content" width */
+}
+@media (max-width: 1439px) { :root { --page-margin: 56px; } }
+@media (max-width: 1023px) { :root { --page-margin: 40px; } }
+@media (max-width: 767px)  { :root { --page-margin: 24px; --space-10: 80px; } }

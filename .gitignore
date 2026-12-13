@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# raw source recordings (compressed copies live in public/media)
+*.mov
+C0A3B570-*.MP4
+.claude/

@@ -1,0 +1,122 @@
+---
+import { getImage } from 'astro:assets';
+import Tag from './Tag.astro';
+import type { Project } from '../data/projects';
+
+interface Props { project: Project; eager?: boolean }
+const { project, eager = false } = Astro.props;
+const poster = project.poster
+  ? await getImage({ src: project.poster, format: 'webp', width: 1104, quality: 75 })
+  : undefined;
+---
+<a class="project-card" href={project.href}>
+  <div
+    class:list={['media', `media--${project.mediaStyle}`]}
+    style={project.mediaBg ? `--media-bg: ${project.mediaBg}` : undefined}
+  >
+    {project.video ? (
+      <video
+        src={project.video}
+        poster={poster?.src}
+        autoplay
+        muted
+        loop
+        playsinline
+        preload={eager ? 'auto' : 'none'}
+        aria-label={project.mediaAlt}
+        data-lazy-video={eager ? undefined : ''}
+      />
+    ) : poster ? (
+      <img src={poster.src} alt={project.mediaAlt} loading={eager ? 'eager' : 'lazy'} />
+    ) : null}
+  </div>
+
+  <div class="title-row">
+    <h2 class="title">{project.title}</h2>
+    <ul class="tags" aria-label="Tags">
+      {project.tags.map((t) => <Tag label={t} />)}
+    </ul>
+  </div>
+  <p class="description">{project.description}</p>
+</a>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* card padding bleeds out so the image lines up with the column (Figma: 584 card, 552 image) */
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    background: var(--color-bg-page);
+    border-radius: 22px;
+    transition: box-shadow 200ms ease-out;
+  }
+  /* Figma hover variant: 5px yellow outline */
+  .project-card:hover,
+  .project-card:focus-visible {
+    box-shadow: inset 0 0 0 5px var(--color-accent-yellow);
+    outline: none;
+  }
+
+  .media {
+    position: relative;
+    aspect-ratio: 552 / 302;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--media-bg, var(--color-bg-placeholder));
+  }
+  /* Figma "inner shadow card" effect */
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 4px 12px 0 #00000029;
+    pointer-events: none;
+  }
+  .media video, .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media--framed video, .media--framed img {
+    position: absolute;
+    inset: 6% 5%;
+    width: 90%;
+    height: 88%;
+    border-radius: var(--radius-md);
+  }
+  .media--phone video, .media--phone img {
+    width: auto;
+    height: 88%;
+    aspect-ratio: 9 / 16;
+    margin: 4% auto 0;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .title {
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .tags { display: flex; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+  .description {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 300;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .title { font-size: 22px; line-height: 28px; }
+    .media { border-radius: 24px; }
+  }
+</style>

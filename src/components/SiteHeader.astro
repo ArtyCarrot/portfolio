@@ -1,0 +1,58 @@
+---
+import CarrotLogo from '../assets/doodles/carrot-logo.svg';
+
+interface Props { current?: string }
+const { current } = Astro.props;
+
+const links = [
+  { label: 'work', href: '/work' },
+  { label: 'play', href: '/play' },
+  { label: 'about', href: '/about' },
+  { label: 'contact', href: '/about#connect' },
+];
+---
+<header class="site-header container">
+  <a class="logo" href="/" aria-label="Nghi Tran, home">
+    <CarrotLogo width="27" height="54" aria-hidden="true" />
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a href={l.href} aria-current={current === l.label ? 'page' : undefined}>{l.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    margin-top: var(--space-5);
+  }
+  .logo { display: inline-flex; padding: var(--space-2); margin-left: calc(-1 * var(--space-2)); transition: transform 200ms ease-out; }
+  .logo:hover, .logo:focus-visible { transform: rotate(-6deg); }
+
+  ul { display: flex; gap: var(--space-6); list-style: none; margin: 0; padding: 0; }
+  nav a {
+    display: inline-block;
+    padding: 10px;
+    margin: -10px; /* bigger tap target without moving the text */
+    font-size: 20px;
+    line-height: 32px;
+    color: var(--color-text-primary);
+    opacity: 0.6;
+    transition: opacity 200ms ease-out;
+  }
+  nav a:hover, nav a:focus-visible, nav a[aria-current='page'] { opacity: 1; }
+
+  @media (max-width: 767px) {
+    .site-header { margin-top: var(--space-3); height: 64px; }
+    ul { gap: var(--space-5); }
+    nav a { font-size: 18px; }
+  }
+</style>

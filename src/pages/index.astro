@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import MagicI from '../assets/doodles/magic-i.svg';
+import Star from '../assets/doodles/star.svg';
+import { projects } from '../data/projects';
+
+const featured = projects.filter((p) => p.featured);
+---
+<BaseLayout>
+  <div class="home container">
+    <section class="intro" aria-labelledby="hero-heading">
+      <div class="intro-inner">
+        <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I design for people first, magic second :)">
+          <span class="line">Hi, I'm Nghi!</span>
+          <span class="line">I design for <span class="hl-orange">people first,</span></span>
+          <span class="line hl-yellow">mag<span class="magic-i"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c second :)</span>
+        </h1>
+        <ul class="credentials">
+          <li>HCI Student @UCSD</li>
+          <li class="sep" aria-hidden="true"><Star width="13" height="12" /></li>
+          <li>Prev AR @ Snap</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="featured" aria-label="Featured projects">
+      {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
+      <a class="see-more" href="/work">see more →</a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // Play card videos only while they're on screen; keep them still for reduced motion.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const videos = document.querySelectorAll<HTMLVideoElement>('.project-card video');
+
+  if (reduce.matches) {
+    videos.forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  } else if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        const v = target as HTMLVideoElement;
+        if (isIntersecting) {
+          if (v.preload === 'none') v.preload = 'auto';
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    videos.forEach((v) => io.observe(v));
+  }
+</script>
+
+<style>
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 689px) 552px;
+    justify-content: space-between;
+    column-gap: var(--space-8);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-10);
+  }
+
+  /* Left column stays put while the cards scroll (desktop) */
+  .intro-inner {
+    position: sticky;
+    top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .hero {
+    /* Heading 1: 62/80 at 1440, scales down smoothly on smaller laptops */
+    font-size: clamp(40px, 4.3vw, 62px);
+    line-height: 1.29;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .hero .line { display: block; }
+  .hl-orange { color: var(--color-accent-orange); white-space: nowrap; }
+  .hl-yellow { color: var(--color-accent-yellow); }
+
+  /* Hand-drawn "i" from Figma (stroke + little star) */
+  .magic-i {
+    position: relative;
+    display: inline-block;
+    width: 0.47em;
+  }
+  .magic-i__letter {
+    color: transparent;
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+  }
+  .magic-i__doodle {
+    position: absolute;
+    left: 0.04em;
+    bottom: 0.255em;
+    width: 0.503em;
+    max-width: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .credentials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    opacity: 0.6;
+  }
+  .sep svg { transform: rotate(8deg); }
+
+  .featured {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .see-more {
+    align-self: center;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 22px;
+    font-size: 20px;
+    line-height: 32px;
+    color: var(--color-text-primary);
+    opacity: 0.6;
+    transition: opacity 200ms ease-out;
+  }
+  .see-more:hover, .see-more:focus-visible { opacity: 1; }
+
+  /* Laptop: shrink the headline a touch so both columns fit */
+  @media (max-width: 1279px) {
+    .home { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
+  }
+
+  /* Tablet + phone: stack, hero first, cards full width */
+  @media (max-width: 1023px) {
+    .home {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-9);
+      padding-top: var(--space-7);
+    }
+    .intro-inner { position: static; }
+    .featured { max-width: 640px; width: 100%; margin-inline: auto; }
+  }
+
+  @media (max-width: 767px) {
+    .hero { font-size: 40px; line-height: 48px; }
+    .credentials { font-size: 16px; line-height: 24px; }
+    .home { row-gap: var(--space-8); }
+  }
+</style>
