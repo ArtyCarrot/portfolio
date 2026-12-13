@@ -18,13 +18,11 @@ const poster = project.poster
       <video
         src={project.video}
         poster={poster?.src}
-        autoplay
         muted
         loop
         playsinline
-        preload={eager ? 'auto' : 'none'}
+        preload={eager ? 'metadata' : 'none'}
         aria-label={project.mediaAlt}
-        data-lazy-video={eager ? undefined : ''}
       />
     ) : poster ? (
       <img src={poster.src} alt={project.mediaAlt} loading={eager ? 'eager' : 'lazy'} />
@@ -39,6 +37,42 @@ const poster = project.poster
   </div>
   <p class="description">{project.description}</p>
 </a>
+
+<script>
+  // Card videos stay on their poster and only play while you hover (or keyboard-focus) the card.
+  // Phones and tablets can't hover, so there the video plays while the card is mostly on screen.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  const play = (v: HTMLVideoElement) => {
+    if (reduce.matches) return;
+    v.preload = 'auto';
+    v.play().catch(() => {});
+  };
+  const stop = (v: HTMLVideoElement) => {
+    v.pause();
+    v.currentTime = 0;
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('.project-card').forEach((card) => {
+    const v = card.querySelector('video');
+    if (!v) return;
+    card.addEventListener('pointerenter', () => canHover.matches && play(v));
+    card.addEventListener('pointerleave', () => canHover.matches && stop(v));
+    card.addEventListener('focus', () => play(v));
+    card.addEventListener('blur', () => stop(v));
+  });
+
+  if (!canHover.matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        const v = target as HTMLVideoElement;
+        isIntersecting ? play(v) : v.pause();
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll<HTMLVideoElement>('.project-card video').forEach((v) => io.observe(v));
+  }
+</script>
 
 <style>
   .project-card {
