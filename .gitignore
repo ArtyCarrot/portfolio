@@ -6,3 +6,5 @@ dist/
 *.mov
 C0A3B570-*.MP4
 .claude/
+.vercel
+.env*
