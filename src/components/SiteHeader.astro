@@ -6,9 +6,10 @@ const { current } = Astro.props;
 
 const links = [
   { label: 'work', href: '/work' },
-  { label: 'play', href: '/play' },
-  { label: 'about', href: '/about' },
-  { label: 'contact', href: '/about#connect' },
+  // for now: Notion. Switch back to /play and /about once those pages exist.
+  { label: 'play', href: 'https://carotportfolio.notion.site/#eb5215c3a89082a9b9e9819649fa723c' }, // "Fun Works"
+  { label: 'about', href: 'https://carotportfolio.notion.site/' },
+  { label: 'contact', href: 'https://www.linkedin.com/in/nghi-tran-611760282/' },
 ];
 ---
 <header class="site-header-bar" data-site-header>
@@ -20,7 +21,11 @@ const links = [
     <ul>
       {links.map((l) => (
         <li>
-          <a href={l.href} aria-current={current === l.label ? 'page' : undefined}>{l.label}</a>
+          <a
+            href={l.href}
+            aria-current={current === l.label ? 'page' : undefined}
+            {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+          >{l.label}</a>
         </li>
       ))}
     </ul>
