@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import MagicI from '../assets/doodles/magic-i.svg';
 import Star from '../assets/doodles/star.svg';
+import HelloIllustration from '../assets/doodles/hello-illustration.svg';
 import { projects } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
@@ -21,6 +22,11 @@ const featured = projects.filter((p) => p.featured);
           <li class="sep" aria-hidden="true"><Star width="13" height="12" /></li>
           <li>Prev AR @ Snap</li>
         </ul>
+        <!-- From Figma "Home — Desktop CHOOSEN FINAL" (Group 33). Decorative for now: the crayon isn't interactive yet. -->
+        <div class="hello-art" aria-hidden="true">
+          <HelloIllustration class="hello-art__drawing" />
+          <p class="hello-art__note">psst, find the crayon and<br />the wand for more magic :)</p>
+        </div>
       </div>
     </section>
 
@@ -159,52 +165,61 @@ const featured = projects.filter((p) => p.featured);
 <style>
   .home {
     display: grid;
-    grid-template-columns: minmax(0, 689px) 552px;
-    justify-content: space-between;
+    /* 40 / 60: hello gets 2 parts, cards get 3 */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: var(--space-8);
     padding-top: var(--space-8);
-    padding-bottom: var(--space-8); /* page ends just below "more work" */
+    padding-bottom: var(--space-8);
   }
 
-  /* Left column stays put while the cards scroll (desktop) */
+  /* Big screens: more breathing room between the hello and the cards.
+     Cards trim to 680px (still bigger than the live 552) so the hello column keeps its width. */
+  @media (min-width: 1440px) {
+    .home {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 680px);
+      column-gap: var(--space-10); /* 120 */
+    }
+  }
+
+  /* Hello + drawing sit centered in the screen (below the nav) and stay there while the cards scroll */
+  .intro { margin-top: calc(-1 * var(--space-8)); } /* start right under the nav, not under the page padding */
   .intro-inner {
     position: sticky;
-    top: calc(94px + var(--space-8)); /* stays where it starts, clear of the nav bar */
+    top: 64px; /* thinner nav bar height */
+    min-height: calc(100svh - 64px);
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: var(--space-3);
+    padding-block: var(--space-5);
   }
 
   .hero {
-    /* Heading 1: 62/80 at 1440, scales down smoothly on smaller laptops */
-    font-size: clamp(40px, 4.3vw, 62px);
-    line-height: 1.29;
+    /* 44 at 1440 so the 3 lines fit the 40% column; scales down on smaller laptops */
+    font-size: clamp(32px, 3.05vw, 44px);
+    line-height: 1.25;
     font-weight: 700;
     color: var(--color-text-primary);
+    margin: 0;
   }
   .hero .line { display: block; }
-  .hl-orange { color: var(--color-accent-orange); white-space: nowrap; } /* kept bright on purpose (Nghi's call), 2.4:1 */
-  .hl-yellow { color: var(--color-accent-yellow); } /* kept bright on purpose (Nghi's call), 1.9:1 */
+  /* Figma "Home — Desktop CHOOSEN FINAL": line 1 black, lines 2 and 3 all one dark orange
+     (#F16C00, 3.05:1, passes for big text) */
+  .hero .line + .line { color: var(--color-accent-orange-text); }
+  .hl-orange { white-space: nowrap; }
 
-  /* Hand-drawn "i" from Figma (stroke + little star) */
+  /* Hand-drawn "i" from Figma (stroke + little star). It's the wand: click to pick it up. */
   .magic-i {
     position: relative;
     display: inline-block;
     cursor: grab;
     width: 0.345em; /* about the gap a real "i" would leave between g and c */
   }
-  .magic-i__letter {
-    color: transparent;
-    display: inline-block;
-    width: 100%;
-    text-align: center;
-  }
+  .magic-i__letter { color: transparent; display: inline-block; width: 100%; text-align: center; }
   .magic-i__doodle {
     position: absolute;
     transform-origin: 50% 90%;
     will-change: transform;
-    /* stem centered between the g and c, sitting on the baseline,
-       and as tall as the lowercase letters (x-height); the star sits above like an i-dot */
     left: 0.03em;
     bottom: 0.258em;
     width: 0.4205em;
@@ -212,7 +227,6 @@ const featured = projects.filter((p) => p.featured);
     height: auto;
     overflow: visible;
   }
-
   /* hover hint: the wand gives a tiny wiggle */
   .magic-i:hover .magic-i__doodle,
   .magic-i.wiggle .magic-i__doodle { animation: wand-wiggle 600ms ease-in-out; }
@@ -233,19 +247,41 @@ const featured = projects.filter((p) => p.featured);
     list-style: none;
     margin: 0;
     padding: 0;
-    font-size: 20px;
+    font-size: 18px;
     line-height: 28px;
     font-weight: 600;
-    color: var(--color-text-faint); /* readable grey instead of a 60% fade */
+    color: var(--color-text-faint);
   }
-  .credentials .sep { opacity: 0.6; } /* the star is decoration, so it can stay soft */
+  .credentials .sep { opacity: 0.6; }
   .sep svg { transform: rotate(8deg); }
 
-  .featured {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
+  /* Illustration + note. The SVG keeps Figma's 498x362 box (the note's spot is
+     empty in it); the note is real text sitting above the arrow. */
+  .hello-art {
+    position: relative;
+    width: min(400px, 100%);
+    margin-top: var(--space-8);
   }
+  .hello-art__drawing { display: block; width: 100%; height: auto; }
+  .hello-art__note {
+    position: absolute;
+    /* bottom sits just above the arrow's tip (arrow starts 61px down in the 362px box) */
+    bottom: calc(100% - 100% * 61 / 362 + 8px);
+    left: 81%; /* centered over the arrow, like Figma */
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #555555; /* Figma's note grey, 7.5:1 */
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* shorter laptop screens: smaller drawing so the crayon stays on screen */
+  @media (max-height: 820px) and (min-width: 1024px) {
+    .hello-art { width: min(320px, 100%); margin-top: var(--space-6); }
+  }
+
+  .featured { display: flex; flex-direction: column; gap: var(--space-5); }
   .see-more {
     align-self: center;
     padding: var(--space-2) var(--space-3);
@@ -253,45 +289,38 @@ const featured = projects.filter((p) => p.featured);
     font-size: 20px;
     line-height: 32px;
     color: var(--color-text-primary);
+    transition: box-shadow 200ms ease-out, transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .see-more span { opacity: 0.6; } /* text is faded, the yellow outline is not */
-  /* Figma "See More Button / Outlined": 3px yellow pill on hover */
-  /* same springy "flex" as the project cards; a little bigger since the button is small */
-  .see-more {
-    transition:
-      box-shadow 200ms ease-out,
-      transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
+  .see-more span { opacity: 0.6; }
   .see-more:hover, .see-more:focus-visible {
     box-shadow: inset 0 0 0 3px var(--color-accent-yellow);
     outline: none;
     transform: scale(1.06);
   }
-  .see-more:active { transform: scale(1.02); transition-duration: 120ms; }
   @media (prefers-reduced-motion: reduce) {
-    .see-more, .see-more:hover, .see-more:focus-visible, .see-more:active { transform: none; }
+    .see-more, .see-more:hover, .see-more:focus-visible { transform: none; }
   }
 
-  /* Laptop: shrink the headline a touch so both columns fit */
-  @media (max-width: 1279px) {
-    .home { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
-  }
 
-  /* Tablet + phone: stack, hero first, cards full width */
+  /* Tablet + phone: same as the live homepage, everything stacks */
   @media (max-width: 1023px) {
-    .home {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-9);
-      padding-top: var(--space-7);
-    }
-    .intro-inner { position: static; }
+    .home { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-9); padding-top: var(--space-7); }
+    .intro { margin-top: 0; }
+    .intro-inner { position: static; min-height: 0; padding-block: 0; }
+    /* stacked: center the hello, credentials and drawing in the page */
+    .intro-inner { align-items: center; text-align: center; }
+    .credentials { justify-content: center; }
+    .hello-art { width: min(340px, 100%); }
     .featured { max-width: 640px; width: 100%; margin-inline: auto; }
   }
-
   @media (max-width: 767px) {
     .hero { font-size: 40px; line-height: 48px; }
     .credentials { font-size: 16px; line-height: 24px; }
     .home { row-gap: var(--space-8); }
+    .hello-art__note {
+      left: auto; right: 0; transform: none; /* keep it off the screen edge */
+      bottom: calc(100% - 100% * 7 / 362 + 8px); /* sit above the top of her hair, not on it */
+    }
   }
 </style>
 
@@ -304,7 +333,7 @@ const featured = projects.filter((p) => p.featured);
     left: 0;
     z-index: 1000;
     pointer-events: none; /* clicks pass through, so links still work */
-    color: var(--color-accent-yellow); /* wand stem matches "magic" */
+    color: var(--color-accent-orange-text); /* wand stem matches "magic" */
     filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.12));
   }
   .wand-cursor svg { width: 100%; height: 100%; max-width: none; overflow: visible; }

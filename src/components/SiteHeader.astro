@@ -1,8 +1,8 @@
 ---
 import CarrotLogo from '../assets/doodles/carrot-logo.svg';
 
-interface Props { current?: string }
-const { current } = Astro.props;
+interface Props { current?: string; compact?: boolean }
+const { current, compact = false } = Astro.props;
 
 const links = [
   { label: 'work', href: '/work' },
@@ -12,12 +12,18 @@ const links = [
   { label: 'contact', href: 'https://www.linkedin.com/in/nghi-tran-611760282/' },
 ];
 ---
-<header class="site-header-bar" data-site-header>
+<header class:list={['site-header-bar', { 'is-compact': compact }]} data-site-header>
  <div class="site-header container">
   <a class="logo" href="/" aria-label="Nghi Tran, home">
     <CarrotLogo width="27" height="54" aria-hidden="true" />
+    {compact && <span class="wordmark" aria-hidden="true">carot</span>}
   </a>
-  <nav aria-label="Main">
+  {compact && (
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-menu-toggle>
+      <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  )}
+  <nav id="site-nav" aria-label="Main">
     <ul>
       {links.map((l) => (
         <li>
@@ -41,6 +47,26 @@ const links = [
     const update = () => bar.classList.toggle('is-scrolled', window.scrollY > 0);
     window.addEventListener('scroll', update, { passive: true });
     update();
+  }
+
+  // Phones (compact header only): the 3-line button opens a little box with the links.
+  // Closes on Esc, on a tap outside, on picking a link, or when the screen gets wide again.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  if (bar && toggle) {
+    const setOpen = (open: boolean) => {
+      bar.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    toggle.addEventListener('click', () => setOpen(!bar.classList.contains('menu-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && bar.classList.contains('menu-open')) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener('click', (e) => {
+      if (bar.classList.contains('menu-open') && !bar.contains(e.target as Node)) setOpen(false);
+    });
+    bar.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
   }
 </script>
 
@@ -77,7 +103,89 @@ const links = [
   }
   nav a:hover, nav a:focus-visible, nav a[aria-current='page'] { opacity: 1; }
 
+  /* Compact version (Figma "CHOOSEN FINAL" header): thinner bar, smaller carrot + "carot" wordmark */
+  .is-compact { padding-block: var(--space-2); }
+  .is-compact .site-header { height: 48px; }
+  .is-compact .logo { align-items: center; gap: var(--space-2); }
+  .is-compact .logo svg { width: 18px; height: 36px; }
+  .wordmark {
+    font-size: 18px; /* small and quiet, like the carrot */
+    line-height: 24px;
+    font-weight: 300; /* Light: its strokes are about as thick as the carrot's lines (~1.7px) */
+    color: var(--color-accent-orange-text);
+  }
+
+  /* 3-line menu button: only shows on phones, in the compact header */
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: calc(-1 * var(--space-2));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+  .menu-toggle__lines { position: relative; display: block; width: 22px; height: 16px; }
+  .menu-toggle__lines span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 250ms ease-out, opacity 150ms ease-out, top 250ms ease-out;
+  }
+  .menu-toggle__lines span:nth-child(1) { top: 0; }
+  .menu-toggle__lines span:nth-child(2) { top: 7px; }
+  .menu-toggle__lines span:nth-child(3) { top: 14px; }
+  /* open: the lines turn into an X */
+  .menu-open .menu-toggle__lines span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+  .menu-open .menu-toggle__lines span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-toggle__lines span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+
   @media (max-width: 767px) {
+    .is-compact .site-header { position: relative; }
+    .is-compact .menu-toggle { display: inline-flex; }
+    /* the links live in a small box under the button */
+    .is-compact nav {
+      display: none;
+      position: absolute;
+      top: calc(100% + var(--space-2));
+      right: calc(var(--page-margin) - var(--space-2)); /* lines up with the menu button, off the screen edge */
+      min-width: 180px;
+      padding: var(--space-2);
+      background: var(--color-bg-page);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+    }
+    .is-compact.menu-open nav { display: block; animation: menu-in 180ms ease-out; }
+    .is-compact nav ul { flex-direction: column; gap: 0; }
+    .is-compact nav a {
+      display: block;
+      margin: 0;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--space-2);
+      font-size: 20px;
+    }
+    .is-compact nav a:hover, .is-compact nav a:focus-visible { background: var(--color-bg-surface); }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-toggle__lines span { transition: none; }
+    .is-compact.menu-open nav { animation: none; }
+  }
+
+  @media (max-width: 767px) {
+    .wordmark { display: none; } /* phones: just the carrot, so it never bumps into the links */
     .site-header-bar { padding-block: var(--space-2); }
     .site-header { height: 64px; }
     ul { gap: var(--space-5); }
