@@ -26,6 +26,8 @@
   --color-accent-orange: var(--orange-500);   /* logo, quote box border, hover star. NOT for text */
   --color-accent-yellow: var(--yellow-500);
   --color-accent-orange-hover: var(--orange-700); /* use this for orange TEXT highlights (passes contrast) */
+
+  --color-text-faint: #767676;            /* lightest grey that passes 4.5:1 (was gray-600 at 60%, 2.4:1) */
   --color-status-error: var(--red-500);
 
   /* Spacing (8pt system) */

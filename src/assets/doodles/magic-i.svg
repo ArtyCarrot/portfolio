@@ -1,6 +1,6 @@
 <svg width="31.1676" height="62.1931" viewBox="0 0 31.1676 62.1931" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="Magic Letter Accent">
-<path id="Accent Stem" d="M5.36903 61L13.369 25" stroke-width="11" stroke="#FCAA1B"/>
+<path id="Accent Stem" d="M5.36903 61L13.369 25" stroke-width="11" stroke="currentColor"/>
 <g id="Accent Star">
 <use xlink:href="#stroke0_0_103" fill="#FFD68E"/>
 <mask id="stroke1_0_103" fill="white">
