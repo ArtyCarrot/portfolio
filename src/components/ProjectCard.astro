@@ -84,13 +84,25 @@ const poster = project.poster
     padding: var(--space-4);
     background: var(--color-bg-page);
     border-radius: 22px;
-    transition: box-shadow 200ms ease-out;
+    /* springy "flex": a tiny overshoot on the way up, eases back down */
+    transition:
+      box-shadow 200ms ease-out,
+      transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  /* Figma hover variant: 5px yellow outline */
+  /* Figma hover variant: 5px yellow outline. The outline lives on the card itself,
+     so it grows right along with it. */
   .project-card:hover,
   .project-card:focus-visible {
     box-shadow: inset 0 0 0 5px var(--color-accent-yellow);
     outline: none;
+    transform: scale(1.025);
+  }
+  .project-card:active { transform: scale(1.01); transition-duration: 120ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-card:hover,
+    .project-card:focus-visible,
+    .project-card:active { transform: none; }
   }
 
   .media {
