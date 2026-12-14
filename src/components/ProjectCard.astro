@@ -9,7 +9,11 @@ const poster = project.poster
   ? await getImage({ src: project.poster, format: 'webp', width: 1104, quality: 75 })
   : undefined;
 ---
-<a class="project-card" href={project.href}>
+<a
+  class="project-card"
+  href={project.href}
+  {...(project.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+>
   <div
     class:list={['media', `media--${project.mediaStyle}`]}
     style={project.mediaBg ? `--media-bg: ${project.mediaBg}` : undefined}

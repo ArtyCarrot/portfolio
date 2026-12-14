@@ -26,7 +26,7 @@ const featured = projects.filter((p) => p.featured);
 
     <section class="featured" aria-label="Featured projects">
       {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
-      <a class="see-more" href="/work"><span>more projects →</span></a>
+      <a class="see-more" href="https://carotportfolio.notion.site/" target="_blank" rel="noopener"><span>more projects →</span></a>
     </section>
   </div>
 </BaseLayout>
