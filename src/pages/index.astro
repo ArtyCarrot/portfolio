@@ -255,8 +255,8 @@ const featured = projects.filter((p) => p.featured);
   .credentials .sep { opacity: 0.6; }
   .sep svg { transform: rotate(8deg); }
 
-  /* Illustration + note. The SVG keeps Figma's 498x362 box (the note's spot is
-     empty in it); the note is real text sitting above the arrow. */
+  /* Illustration + note (Figma component "Group 33"). The SVG keeps Figma's 503x366 box
+     (the note's spot is empty in it); the note is real text sitting above the arrow. */
   .hello-art {
     position: relative;
     width: min(400px, 100%);
@@ -265,14 +265,14 @@ const featured = projects.filter((p) => p.featured);
   .hello-art__drawing { display: block; width: 100%; height: auto; }
   .hello-art__note {
     position: absolute;
-    /* bottom sits just above the arrow's tip (arrow starts 61px down in the 362px box) */
-    bottom: calc(100% - 100% * 61 / 362 + 8px);
+    /* bottom sits just above the arrow's tip (arrow starts 62px down in the 366px box) */
+    bottom: calc(100% - 100% * 62 / 366 + 8px);
     left: 81%; /* centered over the arrow, like Figma */
     transform: translateX(-50%);
     margin: 0;
     font-size: 14px;
     line-height: 20px;
-    color: #555555; /* Figma's note grey, 7.5:1 */
+    color: var(--color-text-note);
     text-align: center;
     white-space: nowrap;
   }
@@ -319,7 +319,7 @@ const featured = projects.filter((p) => p.featured);
     .home { row-gap: var(--space-8); }
     .hello-art__note {
       left: auto; right: 0; transform: none; /* keep it off the screen edge */
-      bottom: calc(100% - 100% * 7 / 362 + 8px); /* sit above the top of her hair, not on it */
+      bottom: calc(100% - 100% * 7 / 366 + 8px); /* sit above the top of her hair, not on it */
     }
   }
 </style>

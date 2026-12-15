@@ -56,9 +56,9 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
 :root {
   /* Primitives */
   --white: #FFFFFF;  --black: #111111;
-  --gray-50: #F8F8F8; --gray-100: #EEEEEE; --gray-200: #E5E5E5; --gray-300: #D9D9D9; --gray-400: #B4B4B4; --gray-600: #6B6B6B;
+  --gray-50: #F8F8F8; --gray-100: #EEEEEE; --gray-200: #E5E5E5; --gray-300: #D9D9D9; --gray-400: #B4B4B4; --gray-500: #767676; --gray-600: #6B6B6B; --gray-700: #555555;
   --teal-500: #89C2C9; --teal-700: #3F7F87;
-  --orange-500: #FF842E; --orange-700: #D9621A;
+  --orange-500: #FF842E; --orange-600: #F16C00; --orange-700: #D9621A;
   --yellow-100: #FEF0D4; --yellow-500: #FCAA1B;
   --red-500: #D74053;
 
@@ -70,6 +70,8 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
   --color-bg-inverse: var(--black);
   --color-text-primary: var(--black);
   --color-text-muted: var(--gray-600);
+  --color-text-faint: var(--gray-500);     /* credentials line: lightest grey that passes 4.5:1 */
+  --color-text-note: var(--gray-700);      /* the little "psst" note, 7.5:1 */
   --color-text-inverse: var(--white);
   --color-text-link: var(--teal-700);
   --color-border-default: var(--gray-200);
@@ -79,8 +81,9 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
   --color-icon-star: var(--gray-300);
   --color-accent-teal: var(--teal-500);
   --color-accent-orange: var(--orange-500);   /* logo, quote box border, hover star. NOT for text */
-  --color-accent-yellow: var(--yellow-500);
+  --color-accent-yellow: var(--yellow-500);  /* card + button hover outline */
   --color-accent-orange-hover: var(--orange-700); /* use this for orange TEXT highlights (passes contrast) */
+  --color-accent-orange-text: var(--orange-600); /* homepage headline + "carot" wordmark, 3.05:1 (big text only) */
   --color-status-error: var(--red-500);
 
   /* Spacing (8pt system) */
@@ -93,6 +96,9 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
 
   /* Type */
   --font: "Outfit", system-ui, sans-serif;
+
+  /* Layout */
+  --content-max: 1297px; /* Figma "Home Content" width */
 }
 @media (max-width: 1439px) { :root { --page-margin: 56px; } }
 @media (max-width: 1023px) { :root { --page-margin: 40px; } }
@@ -113,8 +119,12 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
 | Body 2 | 16 / 24 | 400 | Descriptions, side nav |
 | Body 2 Bold | 16 / 24 | 600 | Section eyebrows (UPPERCASE, letter-spacing 8%) |
 | Caption | 14 / 16 | 400 | Tags, image labels |
-| Meta | 24 / 32 | 300 | Homepage credentials line (muted) |
-| Nav | 24 / 32 | 400 | Top nav links (muted; current page = primary) |
+| Credentials | 18 / 28 | 600 | Homepage credentials line (`--color-text-faint`; phone 16 / 24) |
+| Nav | 20 / 32 | 400 | Top nav links (black at 60%; hover / current page = primary) |
+| Wordmark | 18 / 24 | 300 | "carot" next to the logo (`--color-accent-orange-text`), hidden on phones |
+| Note | 14 / 20 | 400 | The "psst" note by the character (`--color-text-note`) |
+
+The homepage headline uses Heading 1 scaled to **44 / 55** at 1440 (`clamp(32px, 3.05vw, 44px)`) so it fits the 40% column.
 
 **Spacing rules:** related things close (8–24), separate groups far (56–120). Padding inside a card is always smaller than the gap between cards. Sections in case studies are 120px apart.
 
@@ -127,7 +137,9 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
 
 | What | Page | Node ID |
 |---|---|---|
-| Home (desktop) | DESIGN | `279:1203` ("Home — Desktop") |
+| Home (desktop, **live**) | DESIGN | `706:252` ("Home — Desktop (LIVE, matches carot.work)") |
+| Home (older explorations) | DESIGN | `662:889` ("Home — Desktop CHOOSEN FINAL"), `279:1203` |
+| Hello character (component) | DESIGN | `662:1025` ("Group 33") → `src/assets/doodles/hello-illustration.svg` |
 | Work (desktop) | DESIGN | `355:285` |
 | Play (desktop) | DESIGN | `355:433` |
 | About (desktop) | DESIGN | `355:508` and `497:1939` (two versions, ask Nghi which) |
@@ -148,9 +160,9 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 ## 5. Global components
 
-**SiteHeader**: orange hand-drawn carrot logo (left, links home) + nav `work · play · about · contact` (right, Nav style, muted; current page in primary). Get the logo SVG from Figma (Home header). Sticky is not needed.
+**SiteHeader** (thin version is the default, `compactHeader` in BaseLayout): 64px tall sticky bar. Left: small carrot logo (18×36) + "carot" wordmark (Light 18, `--color-accent-orange-text`), links home. Right: nav `work · play · about · contact` (Nav style, black at 60%; current page in primary). A 1px `--color-border-default` line appears once the page scrolls. **Phones (< 768):** wordmark hidden, links move into a 3-line menu button that drops down a small white box (closes on X, tap outside, Esc, or a link).
 
-**ProjectCard** (from `344:81`): rounded image/video (radius 30) on a soft background, then title (Sub title 2) + 2 tags (pill, 1.5px black outline, Caption) on one row, then a 1–2 line description (Body 2, muted). Hover: match the Figma Hover variant (subtle image lift). Whole card is one link. Images can be MP4 loops.
+**ProjectCard** (from `344:81`): rounded image/video (radius 30, ratio 552:302) on a soft background, then title (Sub title 2) + 2 tags (pill, 1.5px black outline, Caption) on one row, then a 1–2 line description (Body 2, muted). Hover / focus: 5px `--color-accent-yellow` outline + springy flex (scale 1.025, 450ms `cubic-bezier(0.34, 1.56, 0.64, 1)`). Whole card is one link. Videos play only on hover / focus (on phones, while on screen).
 
 **Tag**: pill, `padding: 4px 12px`, border 1.5px `--color-border-strong`, Caption.
 
@@ -175,12 +187,14 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 ## 6. Pages
 
-### Home (`/`), Figma `279:1203`
-- Split layout: **left** = headline + credentials (sticky on desktop), **right** = featured project cards.
-- Headline (Heading 1): "Hi, I'm Nghi!" / "I design for people first," / "magic second :)". **"people first," and "magic second :)" are orange** (`--color-accent-orange-hover`). The "i" in magic is a hand-drawn stroke with a little star on top: export from Figma, don't fake it with a font character.
-- Credentials (Meta style, muted, grey star between): `HCI Student @UCSD ★ AR Design & Dev Apprenticeship @ Snap` (confirm the Snap wording with Nghi; Figma may still say "Prev AR @ Snap").
-- Featured cards (4): Fit Loop, A Wish from Home, Transfer Resource Website, Carot's Memories Camera (content in section 7). Then a "see more →" button to `/work`.
-- Optional, desktop only: hovering the word "magic" shows a small note "the small moments that make people smile."
+### Home (`/`), Figma `706:252` (live)
+- **40 / 60 split.** Left = hello column (headline, credentials, character + note), centered vertically in the screen and sticky while the cards scroll. Right = featured cards. At 1440+: cards 680px, 120px gap. 1024–1439: 2fr / 3fr, 56px gap. Under 1024: everything stacks and is centered.
+- Headline: "Hi, I'm Nghi!" (black) / "I design for people first," / "magic second :)". **Lines 2 and 3 are all `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
+- **The wand:** click the "i" to hold it as your cursor; letters near its star float, letters it touches drift free; any click (or Esc) puts it back and everything returns home. Keep this working.
+- Credentials (`--color-text-faint`, grey star between): `HCI Student @UCSD ★ Prev AR @ Snap`.
+- Character + note: Figma component "Group 33" (`662:1025`). The note "psst, find the crayon and the wand for more magic :)" is real text above the arrow. Decorative for now; the crayon isn't interactive yet.
+- Featured cards (4), in this order: A Wish from Home, Fit Loop, Transfer Resource Website, Carot's Memories Camera. For now they link to the Notion write-ups (open in a new tab). Then a "more projects →" button (to Notion for now).
+- Nav for now: work → `/work` (not built yet), play + about → Notion, contact → LinkedIn.
 
 ### Work (`/work`), Figma `355:285`
 - "work" heading, 2-column grid of all 8 project cards (section 7). Use **CSS grid** so cards in the same row line up.
