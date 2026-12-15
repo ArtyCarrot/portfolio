@@ -20,17 +20,6 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'Fit Loop- an AR closet',
-    tags: ['Product Designer', 'AR& Mobile'],
-    description: 'An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop.',
-    href: 'https://carotportfolio.notion.site/Fit-Loop-3f6215c3a890802e904fcec292b3ea78',
-    video: '/media/fit-loop.mp4',
-    poster: fitLoopPoster,
-    mediaAlt: 'Fit Loop demo: an AR closet panel floating next to a shirt in a clothing store.',
-    mediaStyle: 'cover',
-    featured: true,
-  },
-  {
     title: 'A Wish from Home',
     tags: ['UXUI & Visual', 'AR'],
     description: 'A Snapchat AR lens that helps Vietnamese immigrants far from home experience Tet anywhere.',
@@ -40,6 +29,17 @@ export const projects: Project[] = [
     mediaAlt: 'A Wish from Home lens demo: Nghi using the Tet lens in Snapchat.',
     mediaStyle: 'phone',
     mediaBg: '#690808',
+    featured: true,
+  },
+  {
+    title: 'Fit Loop- an AR closet',
+    tags: ['Product Designer', 'AR& Mobile'],
+    description: 'An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop.',
+    href: 'https://carotportfolio.notion.site/Fit-Loop-3f6215c3a890802e904fcec292b3ea78',
+    video: '/media/fit-loop.mp4',
+    poster: fitLoopPoster,
+    mediaAlt: 'Fit Loop demo: an AR closet panel floating next to a shirt in a clothing store.',
+    mediaStyle: 'cover',
     featured: true,
   },
   {
