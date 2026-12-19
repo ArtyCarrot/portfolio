@@ -83,7 +83,7 @@ import snap from '../assets/crayon/snap.png';
     b.className = 'crayon-note__close';
     b.setAttribute('aria-label', 'Close note');
     b.dataset.noteClose = '';
-    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     return b;
   };
   const audio = document.querySelector<HTMLAudioElement>('[data-name-audio]');
@@ -462,17 +462,18 @@ import snap from '../assets/crayon/snap.png';
       max-width: 408px;
       height: fit-content;
       max-height: 80vh;
-      padding-top: 44px; /* room for the X */
     }
+    /* the X sits small in the top corner; just a little extra room above the title (not a whole row) */
+    .crayon-note { padding-top: 28px; }
     .crayon-note__close {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       position: absolute;
-      top: var(--space-2);
-      right: var(--space-2);
-      width: 36px;
-      height: 36px;
+      top: 6px;
+      right: 6px;
+      width: 32px; /* tap area; the X itself is 18px */
+      height: 32px;
       padding: 0;
       border: 0;
       border-radius: var(--radius-pill);
