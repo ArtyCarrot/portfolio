@@ -4,6 +4,8 @@ import ProjectCard from '../components/ProjectCard.astro';
 import MagicI from '../assets/doodles/magic-i.svg';
 import Star from '../assets/doodles/star.svg';
 import HelloIllustration from '../assets/doodles/hello-illustration.svg';
+import CrayonDoodle from '../assets/doodles/crayon.svg';
+import CrayonMode from '../components/CrayonMode.astro';
 import { projects } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
@@ -13,19 +15,22 @@ const featured = projects.filter((p) => p.featured);
     <section class="intro" aria-labelledby="hero-heading">
       <div class="intro-inner">
         <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I design for people first, magic second :)">
-          <span class="line">Hi, I'm Nghi!</span>
+          <span class="line">Hi, I'm <span class="crayon-spot" data-note="name" data-mark="underline">Nghi!</span></span>
           <span class="line">I design for <span class="hl-orange">people first,</span></span>
-          <span class="line hl-yellow">mag<span class="magic-i"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c second :)</span>
+          <span class="line hl-yellow"><span class="crayon-spot" data-note="magic" data-mark="underline">mag<span class="magic-i"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> second <span class="crayon-spot" data-note="smile" data-mark="circle">:)</span></span>
         </h1>
         <ul class="credentials">
-          <li>HCI Student @UCSD</li>
+          <li><span class="crayon-spot" data-note="ucsd" data-mark="underline">HCI Student @UCSD</span></li>
           <li class="sep" aria-hidden="true"><Star width="13" height="12" /></li>
-          <li>Prev AR @ Snap</li>
+          <li><span class="crayon-spot" data-note="snap" data-mark="underline">Prev AR @ Snap</span></li>
         </ul>
-        <!-- From Figma "Home — Desktop CHOOSEN FINAL" (Group 33). Decorative for now: the crayon isn't interactive yet. -->
-        <div class="hello-art" aria-hidden="true">
-          <HelloIllustration class="hello-art__drawing" />
-          <p class="hello-art__note">psst, find the crayon and<br />the wand for more magic :)</p>
+        <!-- Figma "Home / Normal" (772:878): mascot + hint, with the crayon (773:1008) as its own button -->
+        <div class="hello-art">
+          <HelloIllustration class="hello-art__drawing" aria-hidden="true" />
+          <p class="hello-art__note" aria-hidden="true">Grab the crayon to learn<br />more about me :)</p>
+          <button class="crayon-pickup" type="button" aria-label="Pick up the crayon to learn more about Nghi" data-crayon-pickup>
+            <CrayonDoodle class="crayon-pickup__crayon" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>
@@ -35,6 +40,7 @@ const featured = projects.filter((p) => p.featured);
       <a class="see-more" href="https://carotportfolio.notion.site/" target="_blank" rel="noopener"><span>more projects →</span></a>
     </section>
   </div>
+  <CrayonMode />
 </BaseLayout>
 
 <script>
@@ -148,6 +154,8 @@ const featured = projects.filter((p) => p.featured);
     };
 
     slot.addEventListener('click', (e) => {
+      // crayon mode: "magic" opens its note instead (the note even hints at the wand)
+      if (document.documentElement.dataset.crayon && !wand) return;
       e.stopPropagation();
       if (wand) return putBack();
       if ((e as PointerEvent).pointerType && (e as PointerEvent).pointerType !== 'mouse') {
@@ -255,23 +263,59 @@ const featured = projects.filter((p) => p.featured);
   .credentials .sep { opacity: 0.6; }
   .sep svg { transform: rotate(8deg); }
 
-  /* Illustration + note (Figma component "Group 33"). The SVG keeps Figma's 503x366 box
-     (the note's spot is empty in it); the note is real text sitting above the arrow. */
+  /* Mascot + hint (Figma "Home / Normal" 772:878). The SVG keeps Figma's 414x301 box
+     (the hint's spot is empty in it); the hint is real text sitting above the arrow. */
   .hello-art {
     position: relative;
-    width: min(400px, 100%);
+    width: min(414px, 100%);
     margin-top: var(--space-8);
   }
   .hello-art__drawing { display: block; width: 100%; height: auto; }
+
+  /* The crayon in her raised hand. Box = Figma "Hotspot / Crayon" (114x102 at 254.8, 74.8 in the 414x301 art),
+     crayon (75x62) sits inside it where Figma has it. */
+  .crayon-pickup {
+    position: absolute;
+    left: calc(100% * 254.8 / 414);
+    top: calc(100% * 74.8 / 301);
+    width: calc(100% * 114 / 414);
+    height: calc(100% * 102 / 301);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    cursor: pointer;
+    transition: opacity 150ms ease-out;
+  }
+  .crayon-pickup__crayon {
+    position: absolute;
+    left: calc(100% * 19.8 / 114);
+    top: calc(100% * 20.5 / 102);
+    width: calc(100% * 75 / 114);
+    height: auto;
+    overflow: visible;
+    transform-origin: 30% 80%; /* wiggles around her fingers */
+  }
+  .crayon-pickup:hover .crayon-pickup__crayon,
+  .crayon-pickup:focus-visible .crayon-pickup__crayon { animation: crayon-wiggle 400ms ease-in-out; }
+  .crayon-pickup:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; }
+  @keyframes crayon-wiggle {
+    25% { transform: rotate(-6deg); }
+    75% { transform: rotate(6deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .crayon-pickup:hover .crayon-pickup__crayon, .crayon-pickup:focus-visible .crayon-pickup__crayon { animation: none; }
+  }
   .hello-art__note {
     position: absolute;
-    /* bottom sits just above the arrow's tip (arrow starts 62px down in the 366px box) */
-    bottom: calc(100% - 100% * 62 / 366 + 8px);
+    /* bottom sits just above the arrow's tip (arrow starts 51px down in the 301px box) */
+    bottom: calc(100% - 100% * 51 / 301 + 8px);
     left: 81%; /* centered over the arrow, like Figma */
     transform: translateX(-50%);
     margin: 0;
     font-size: 14px;
     line-height: 20px;
+    font-weight: 300;
     color: var(--color-text-note);
     text-align: center;
     white-space: nowrap;
@@ -317,10 +361,7 @@ const featured = projects.filter((p) => p.featured);
     .hero { font-size: 40px; line-height: 48px; }
     .credentials { font-size: 16px; line-height: 24px; }
     .home { row-gap: var(--space-8); }
-    .hello-art__note {
-      left: auto; right: 0; transform: none; /* keep it off the screen edge */
-      bottom: calc(100% - 100% * 7 / 366 + 8px); /* sit above the top of her hair, not on it */
-    }
+    .hello-art__note { left: auto; right: 0; transform: none; } /* keep it off the screen edge */
   }
 </style>
 

@@ -157,7 +157,7 @@ Hand-drawn strokes: black, rounded caps, 2.5–3px.
 - Figma component "Group 33" (DESIGN page), exported as `src/assets/doodles/hello-illustration.svg` (503 × 366 box, note text removed)
 - 400px wide on desktop (320 on short laptop screens, 340 when stacked)
 - The note is real text placed above the arrow, and moves above her hair on phones
-- Decorative for now (`aria-hidden`); the crayon isn't interactive yet
+- The crayon in her hand is a button that starts **crayon mode** (see CLAUDE.md, Home)
 
 **Header**
 - See Layout. On phones the links move into a 3-line menu button: a small white box (`radius/md`, `border/default`, soft shadow) drops down under it. Closes on X, tap outside, Esc, or picking a link

@@ -1,0 +1,444 @@
+---
+// Crayon mode (Figma section "08 · Crayon mode prototype", spec: "Crayon mode build spec.pdf").
+// Pick up the crayon in the mascot's hand → orange marks show up on words → each mark opens a little note.
+// The marked words live in the page (.crayon-spot, see index.astro + SiteHeader); this file holds
+// the toast, the "Put the crayon back" pill, the note card, its 6 notes and the logic.
+import { Image } from 'astro:assets';
+import magic1 from '../assets/crayon/magic-1.png';
+import magic2 from '../assets/crayon/magic-2.png';
+import magic3 from '../assets/crayon/magic-3.png';
+import magic4 from '../assets/crayon/magic-4.png';
+import ucsd from '../assets/crayon/ucsd.png';
+import snap from '../assets/crayon/snap.png';
+---
+<div class="crayon-toast" role="status" data-crayon-toast hidden>
+  You found the crayon! Click on orange circles or underline to learn more about me :)
+</div>
+
+<button class="crayon-exit" type="button" aria-label="Put the crayon back" data-crayon-exit hidden>
+  <span class="crayon-exit__label">Put the crayon back</span>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+</button>
+
+<div class="crayon-note" role="dialog" aria-labelledby="crayon-note-title" data-crayon-note hidden></div>
+
+<!-- One template per note. Copy is exactly from the Figma components (773:1013 … 779:1245). -->
+<template id="note-logo">
+  <p class="crayon-note__title" id="crayon-note-title">I designed this logo myself! Can you see an N and a T in it?</p>
+</template>
+
+<template id="note-name">
+  <p class="crayon-note__title" id="crayon-note-title">My name is Nghi and Carot :,D</p>
+  <p class="crayon-note__body">
+    My birth name is Nghi <button class="crayon-note__speaker" type="button" aria-label="Hear how to say Nghi" data-say-name><span aria-hidden="true">🔊</span></button>, but my family has always called me Cà Rốt, carrot in Vietnamese! I've used it everywhere ever since. If my name is tricky to say, just call me Carrot. I think the name is really cute and has its own charm too :)
+  </p>
+</template>
+
+<template id="note-magic">
+  <p class="crayon-note__title" id="crayon-note-title">Things that are magical to me:</p>
+  <div class="crayon-note__row">
+    <Image src={magic1} alt="Jerry the Bear, a teddy bear toy" height={64} densities={[1, 2]} />
+    <Image src={magic2} alt="The old Disneyland app icon with Mickey Mouse" height={64} densities={[1, 2]} />
+    <Image src={magic3} alt="A little digicam with a heart charm strap" height={64} densities={[1, 2]} />
+    <Image src={magic4} alt="A pile of handmade cards and notes" height={64} densities={[1, 2]} />
+  </div>
+  <p class="crayon-note__body crayon-note__body--big">I believe that magic comes from kindness and fun. It brings love and joy, and inspires people to pass it on :)</p>
+  <p class="crayon-note__clue">psst... put the crayon back and look for the wand ✨</p>
+</template>
+
+<template id="note-smile">
+  <p class="crayon-note__title" id="crayon-note-title">I love kaomoji!! THEY ARE SO CUTE <span class="kaomoji">(˶ˆvˆ˵)</span></p>
+</template>
+
+<template id="note-ucsd">
+  <p class="crayon-note__title" id="crayon-note-title">I'm a transfer student from Cosumnes River College, now in my 3rd year at UCSD!</p>
+  <Image class="crayon-note__photo" src={ucsd} alt="Me and a friend smiling next to the big UC San Diego trident sign" width={372} densities={[1, 2]} />
+</template>
+
+<template id="note-snap">
+  <p class="crayon-note__title" id="crayon-note-title">I am a Snap Lens Academy Scholar 2026 :)</p>
+  <Image class="crayon-note__photo" src={snap} alt="A video call grid of the Snap Lens Academy scholars wearing Spectacles" width={345} densities={[1, 2]} />
+</template>
+
+<audio src="/media/name.m4a" preload="none" data-name-audio></audio>
+
+<script>
+  import { createCrayonDraw } from '../scripts/crayon-draw';
+
+  const root = document.documentElement;
+  const draw = createCrayonDraw();
+  const pickup = document.querySelector<HTMLButtonElement>('[data-crayon-pickup]');
+  const exitBtn = document.querySelector<HTMLButtonElement>('[data-crayon-exit]');
+  const toast = document.querySelector<HTMLElement>('[data-crayon-toast]');
+  const note = document.querySelector<HTMLElement>('[data-crayon-note]');
+  const audio = document.querySelector<HTMLAudioElement>('[data-name-audio]');
+  const spots = Array.from(document.querySelectorAll<HTMLElement>('.crayon-spot'));
+
+  if (pickup && exitBtn && toast && note && spots.length) {
+    let openKey: string | null = null;
+    let openSpot: HTMLElement | null = null;
+    let toastTimer = 0;
+    const GAP = 12;
+
+    // Marks draw in left to right, one after another (order = reading order on the page)
+    spots
+      .slice()
+      .sort((a, b) => {
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
+      })
+      .forEach((s, i) => s.style.setProperty('--i', String(i)));
+
+    const showToast = () => {
+      toast.hidden = false;
+      void toast.offsetWidth; // start from the hidden state so it fades in
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(hideToast, 4000);
+    };
+    function hideToast() {
+      clearTimeout(toastTimer);
+      if (toast!.hidden) return;
+      toast!.classList.remove('is-on');
+      window.setTimeout(() => { if (!toast!.classList.contains('is-on')) toast!.hidden = true; }, 200);
+    }
+
+    // Crayon mode is a canvas: only the marks, notes and the exit pill do anything.
+    // Cards, nav links, the logo link and the phone menu go quiet (no hover, no click, no Tab).
+    const quiet = () => document.querySelectorAll<HTMLElement>('.featured, #site-nav, .logo, [data-menu-toggle]');
+
+    const enter = () => {
+      root.dataset.crayon = 'on';
+      quiet().forEach((el) => { el.inert = true; });
+      draw.start();
+      spots.forEach((s) => {
+        s.setAttribute('role', 'button');
+        s.tabIndex = 0;
+        s.setAttribute('aria-expanded', 'false');
+        s.setAttribute('aria-label', s.dataset.label ?? `${s.textContent?.trim()}: learn more`);
+      });
+      exitBtn.hidden = false;
+      let seen = false;
+      try { seen = sessionStorage.getItem('crayonToast') === '1'; } catch {}
+      if (!seen) {
+        showToast();
+        try { sessionStorage.setItem('crayonToast', '1'); } catch {}
+      }
+      spots[0]?.focus({ preventScroll: true });
+    };
+
+    const exit = (refocus = true) => {
+      closeNote(false);
+      hideToast();
+      delete root.dataset.crayon;
+      quiet().forEach((el) => { el.inert = false; });
+      draw.stop();
+      spots.forEach((s) => {
+        s.removeAttribute('role');
+        s.removeAttribute('tabindex');
+        s.removeAttribute('aria-expanded');
+        s.removeAttribute('aria-label');
+      });
+      exitBtn.hidden = true;
+      if (refocus) pickup.focus({ preventScroll: true });
+    };
+
+    // Where each note opens (Figma "Note open" frames): below the hello text, left-aligned to the hero
+    // column, so the clicked word stays visible. ":)" opens to its right. Always 12px from what it's under.
+    const placeNote = () => {
+      if (!openSpot || note.hidden) return;
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        note.style.left = note.style.top = ''; // phones: bottom sheet (CSS)
+        return;
+      }
+      const key = openKey;
+      const hero = document.querySelector<HTMLElement>('.hero')!;
+      const creds = document.querySelector<HTMLElement>('.credentials')!;
+      const col = hero.getBoundingClientRect();
+      const spot = openSpot.getBoundingClientRect();
+      const w = note.offsetWidth, h = note.offsetHeight;
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      // (the note's 12px border + padding hangs left of the text column, like Figma)
+      let x = col.left - GAP, y = 0;
+      const underCreds = creds.getBoundingClientRect().bottom + GAP; // just below the credential underlines
+
+      if (key === 'logo') { x = spot.left; y = spot.bottom; }
+      else if (key === 'magic') { y = hero.getBoundingClientRect().bottom + GAP - 8; }
+      else if (key === 'snap') { x = spot.left - 14; y = underCreds; }
+      else if (key === 'smile' && spot.right + 65 + w <= vw - GAP) { x = spot.right + 65; y = spot.top - 17; }
+      else { y = underCreds; } // name, ucsd (and ":)" when there's no room on the right)
+
+      // stacked layouts: the hello is centered, so center the note under it too
+      if (key !== 'logo' && key !== 'smile' && window.matchMedia('(max-width: 1023px)').matches) x = col.left + col.width / 2 - w / 2;
+      // no room below? open above instead
+      if (y + h > vh - GAP && key !== 'logo') {
+        const top = (key === 'smile' ? spot : col).top;
+        if (top - GAP - h >= GAP) y = top - GAP - h;
+      }
+      note.style.left = `${Math.round(Math.max(GAP, Math.min(x, vw - w - GAP)))}px`;
+      note.style.top = `${Math.round(Math.max(GAP, y))}px`;
+    };
+
+    const openNote = (spot: HTMLElement) => {
+      const key = spot.dataset.note!;
+      if (openKey === key) return closeNote(true);
+      closeNote(false);
+      hideToast();
+      const tpl = document.getElementById(`note-${key}`) as HTMLTemplateElement | null;
+      if (!tpl) return;
+      note.replaceChildren(tpl.content.cloneNode(true));
+      note.dataset.key = key;
+      note.hidden = false;
+      openKey = key;
+      openSpot = spot;
+      spot.setAttribute('aria-expanded', 'true');
+      placeNote();
+      note.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', placeNote, { once: true }));
+      note.classList.remove('is-on');
+      void note.offsetWidth;
+      note.classList.add('is-on');
+      // keyboard users land in the note when it has something to press (the name's speaker)
+      note.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    };
+
+    function closeNote(refocus: boolean) {
+      if (!openKey) return;
+      audio?.pause();
+      note!.hidden = true;
+      note!.classList.remove('is-on');
+      note!.replaceChildren();
+      openSpot?.setAttribute('aria-expanded', 'false');
+      if (refocus) openSpot?.focus({ preventScroll: true });
+      openKey = null;
+      openSpot = null;
+    }
+
+    pickup.addEventListener('click', (e) => { e.stopPropagation(); enter(); });
+    exitBtn.addEventListener('click', (e) => { e.stopPropagation(); exit(); });
+
+    document.addEventListener('click', (e) => {
+      if (!root.dataset.crayon) return;
+      if (draw.consumeClick()) return; // that was a doodle, not a click
+      const t = e.target as HTMLElement;
+      const spot = t.closest<HTMLElement>('.crayon-spot');
+      if (spot) { e.preventDefault(); openNote(spot); return; } // (the logo mark sits on a link)
+      if (t.closest('[data-say-name]')) {
+        if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
+        return;
+      }
+      if (!t.closest('.crayon-note')) closeNote(false); // click outside
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!root.dataset.crayon) return;
+      const spot = (e.target as HTMLElement).closest?.<HTMLElement>('.crayon-spot');
+      if (spot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNote(spot); return; }
+      if (e.key !== 'Escape' || root.classList.contains('holding-wand')) return;
+      if (openKey) closeNote(true);
+      else exit();
+    });
+
+    window.addEventListener('resize', placeNote);
+    window.addEventListener('scroll', placeNote, { passive: true });
+    document.fonts?.ready.then(placeNote);
+  }
+</script>
+
+<style is:global>
+  /* ---------- marks (hidden until crayon mode) ---------- */
+  .crayon-spot { position: relative; }
+  .crayon-spot::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 300ms ease-out, opacity 150ms ease-out, transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--i, 0) * 60ms), 0ms, 0ms;
+  }
+  /* Brush marks exported from Figma (Shoegaze scatter brush, #FF842E is baked in) */
+  .crayon-spot[data-mark="underline"]::after {
+    left: -6px; right: -6px; bottom: -6px; height: 11px;
+    background: url(/crayon-underline.svg) center / 100% 100% no-repeat;
+  }
+  .crayon-spot[data-mark="circle"]::after {
+    inset: var(--mark-inset, -14px);
+    background: url(/crayon-circle.svg) center / 100% 100% no-repeat;
+  }
+  .crayon-spot--logo { pointer-events: none; }
+
+  [data-crayon="on"] .crayon-spot { cursor: pointer; }
+  [data-crayon="on"] .crayon-spot--logo { pointer-events: auto; }
+  [data-crayon="on"] .crayon-spot::after { opacity: 1; clip-path: inset(0 0 0 0); }
+  .crayon-spot:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 4px; border-radius: 6px; }
+  /* leaving: everything fades together, no stagger */
+  html:not([data-crayon]) .crayon-spot::after { transition-delay: 300ms, 0ms, 0ms; }
+
+  /* hover / focus: the word and its mark hop up together (nothing grows, so no letter gets covered) */
+  .crayon-spot:not(.crayon-spot--logo) { display: inline-block; transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @media (hover: hover) {
+    [data-crayon="on"] .crayon-spot:not(.crayon-spot--logo):hover { transform: translateY(-3px); }
+    [data-crayon="on"] .crayon-spot--logo:hover::after { transform: translateY(-3px); }
+  }
+  [data-crayon="on"] .crayon-spot:not(.crayon-spot--logo):focus-visible,
+  [data-crayon="on"] .crayon-spot:not(.crayon-spot--logo)[aria-expanded="true"] { transform: translateY(-3px); }
+  [data-crayon="on"] .crayon-spot--logo:focus-visible::after,
+  [data-crayon="on"] .crayon-spot--logo[aria-expanded="true"]::after { transform: translateY(-3px); }
+
+  /* canvas mode: everything else is asleep (no yellow card outline, no link clicks; clicks land on the page and close a note) */
+  [data-crayon="on"] :is(.featured, #site-nav, .logo, .menu-toggle) { pointer-events: none; }
+
+  /* doodle layer: over the page, under the toast, pill and notes */
+  .crayon-canvas { position: fixed; inset: 0; z-index: 80; width: 100vw; height: 100vh; pointer-events: none; transition: opacity 200ms ease-out; }
+  /* desktop: the cursor becomes the crayon (tip = hotspot) and dragging draws instead of selecting text */
+  @media (hover: hover) and (pointer: fine) {
+    [data-crayon="on"] body { cursor: url(/crayon-cursor.svg) 4 1, crosshair; user-select: none; -webkit-user-select: none; }
+    [data-crayon="on"] .crayon-spot { cursor: pointer; }
+    [data-crayon="on"] :is(.crayon-note, .crayon-toast) { cursor: auto; user-select: text; -webkit-user-select: text; }
+  }
+
+  /* the crayon leaves her hand */
+  [data-crayon="on"] .crayon-pickup { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 150ms ease-out, visibility 0s 150ms; }
+  /* the hint and its arrow fade out too (the crayon is gone, nothing to point at) */
+  [data-crayon="on"] .hello-art__note,
+  [data-crayon="on"] [id="Hint Arrow Container"] { opacity: 0; }
+  .hello-art__note, [id="Hint Arrow Container"] { transition: opacity 150ms ease-out; }
+
+  /* ---------- toast ---------- */
+  .crayon-toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    z-index: 90;
+    max-width: calc(100vw - 2 * var(--space-5));
+    width: max-content;
+    padding: var(--space-3) 20px;
+    background: var(--color-bg-page);
+    border: 2px solid var(--color-accent-teal);
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, -6px);
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+  .crayon-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- "Put the crayon back" ---------- */
+  .crayon-exit {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 10px var(--space-4) 10px 20px;
+    background: var(--color-bg-page);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    font: inherit;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+    animation: crayon-pop-in 200ms ease-out;
+    transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .crayon-exit[hidden] { display: none; }
+  .crayon-exit:hover, .crayon-exit:focus-visible { transform: translateX(-50%) scale(1.05); }
+  .crayon-exit:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 3px; }
+  @keyframes crayon-pop-in { from { opacity: 0; } }
+
+  /* ---------- note card ---------- */
+  .crayon-note {
+    position: fixed;
+    z-index: 95;
+    width: 408px;
+    max-width: 90vw;
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: var(--color-bg-page);
+    border: 2px solid var(--color-accent-teal);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.10);
+    text-align: center;
+    color: var(--color-text-primary);
+  }
+  .crayon-note[hidden] { display: none; }
+  .crayon-note.is-on { animation: crayon-note-in 200ms ease-out; }
+  @keyframes crayon-note-in { from { opacity: 0; transform: translateY(6px); } }
+  .crayon-note[data-key="ucsd"] { gap: var(--space-2); }
+  .crayon-note p { margin: 0; }
+  .crayon-note__title {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--color-accent-orange-hover); /* #D9621A: readable at 18px (Figma uses the brighter #F16C00) */
+  }
+  .crayon-note__body { font-size: 16px; line-height: 24px; font-weight: 300; }
+  .crayon-note__body--big { font-size: 18px; line-height: 28px; }
+  .crayon-note__clue { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-accent-orange-hover); }
+  .crayon-note__row { display: flex; align-items: center; justify-content: center; gap: var(--space-5); padding-block: var(--space-2); }
+  .crayon-note__row img { height: 64px; width: auto; }
+  .crayon-note__photo { display: block; width: 100%; height: auto; border-radius: var(--space-5); }
+  .crayon-note[data-key="snap"] .crayon-note__photo { width: calc(100% * 345 / 372); border-radius: 0; }
+  /* Outfit has no kaomoji glyphs, so let the system font draw those */
+  .kaomoji { font-family: system-ui, sans-serif; font-weight: 400; }
+  .crayon-note__speaker {
+    display: inline-block;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 200ms ease-out;
+  }
+  .crayon-note__speaker:hover, .crayon-note__speaker:focus-visible { transform: scale(1.2); }
+  .crayon-note__speaker:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; }
+
+  /* phones: notes come up as a bottom sheet */
+  @media (max-width: 767px) {
+    .crayon-note {
+      left: 0 !important;
+      right: 0;
+      top: auto !important;
+      bottom: 0;
+      width: auto;
+      max-width: none;
+      max-height: 70vh;
+      padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+      border-width: 2px 0 0;
+      border-radius: 16px 16px 0 0;
+    }
+    @keyframes crayon-note-in { from { transform: translateY(24px); opacity: 0; } }
+    .crayon-toast { top: 72px; font-size: 14px; line-height: 20px; }
+    /* phones: just a round X (48px, easy to tap) */
+    .crayon-exit { width: 48px; height: 48px; padding: 0; justify-content: center; gap: 0; }
+    .crayon-exit__label { display: none; }
+    .crayon-note[data-key="ucsd"] .crayon-note__photo { max-width: 372px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crayon-spot, .crayon-spot::after { transform: none !important; }
+    .crayon-spot::after, .crayon-toast, .crayon-exit, .crayon-pickup, .hello-art__note { transition: none !important; }
+    .crayon-note.is-on, .crayon-exit { animation: none; }
+  }
+</style>

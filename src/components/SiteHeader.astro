@@ -14,10 +14,14 @@ const links = [
 ---
 <header class:list={['site-header-bar', { 'is-compact': compact }]} data-site-header>
  <div class="site-header container">
-  <a class="logo" href="/" aria-label="Nghi Tran, home">
-    <CarrotLogo width="27" height="54" aria-hidden="true" />
-    {compact && <span class="wordmark" aria-hidden="true">carot</span>}
-  </a>
+  <span class="logo-wrap">
+    <a class="logo" href="/" aria-label="Nghi Tran, home">
+      <CarrotLogo width="27" height="54" aria-hidden="true" />
+      {compact && <span class="wordmark" aria-hidden="true">carot</span>}
+    </a>
+    {/* Crayon mode (homepage): a circle mark over the carrot. Inert until the crayon is picked up. */}
+    {compact && <span class="crayon-spot crayon-spot--logo" data-note="logo" data-mark="circle" data-label="About my logo"></span>}
+  </span>
   {compact && (
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-menu-toggle>
       <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -87,6 +91,9 @@ const links = [
     justify-content: space-between;
     height: 70px;
   }
+  .logo-wrap { position: relative; display: inline-flex; }
+  /* sits right on the small carrot (18x36); the circle is drawn a little bigger, like Figma's 40x46 */
+  .crayon-spot--logo { position: absolute; left: 0; top: 50%; width: 18px; height: 36px; transform: translateY(-50%); --mark-inset: -5px -11px; }
   .logo { display: inline-flex; padding: var(--space-2); margin-left: calc(-1 * var(--space-2)); transition: transform 200ms ease-out; }
   .logo:hover, .logo:focus-visible { transform: rotate(-6deg); }
 
