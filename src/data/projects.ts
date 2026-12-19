@@ -3,6 +3,8 @@ import fitLoopPoster from '../assets/posters/fit-loop.jpg';
 import wishPoster from '../assets/posters/a-wish-from-home.jpg';
 import transferPoster from '../assets/posters/transfer-resource-website.jpg';
 import cameraPoster from '../assets/posters/carots-memories-camera.jpg';
+import youtopiaPoster from '../assets/posters/youtopia.png';
+import voiceNotePoster from '../assets/posters/voice-note-drop.png';
 
 export interface Project {
   title: string;
@@ -15,6 +17,8 @@ export interface Project {
   /** how the media sits in the card: full bleed, or framed on a colored background */
   mediaStyle: 'cover' | 'framed' | 'phone';
   mediaBg?: string;
+  /** where a cropped image is anchored (CSS object-position), e.g. '50% 35%' */
+  mediaPosition?: string;
   featured?: boolean;
 }
 
@@ -66,4 +70,25 @@ export const projects: Project[] = [
     mediaBg: '#EBE9E7',
     featured: true,
   },
+  {
+    title: 'YOUtopia',
+    tags: ['Project Manager', 'AR & 3D'],
+    description: 'An AR treasure hunt for Snap Spectacles that turns the nature around you into items for building your own utopia.',
+    href: 'https://carotportfolio.notion.site/', // no write-up yet: Notion home for now
+    poster: youtopiaPoster,
+    mediaAlt: 'YOUtopia in Spectacles: a purple jellyfish and an orange fish floating in a hallway, with Hunt and Your Chest buttons.',
+    mediaStyle: 'cover',
+    mediaPosition: '50% 30%',
+  },
+  {
+    title: 'Voice Note Drop',
+    tags: ['Hackathon', 'AR'],
+    // copy as in Figma (it repeats the Duck Class Shirt line; Nghi to replace)
+    description: 'A duck-themed class shirt with a character system so all 30 classmates felt represented.',
+    href: 'https://carotportfolio.notion.site/', // no write-up yet: Notion home for now
+    poster: voiceNotePoster,
+    mediaAlt: 'Voice Note Drops in AR: a city street with floating Leave a Message and Discover buttons.',
+    mediaStyle: 'cover',
+  },
 ];
+

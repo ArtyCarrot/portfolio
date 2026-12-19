@@ -196,8 +196,8 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 - Credentials (`--color-text-faint`, grey star between): `HCI Student @UCSD ★ Prev AR @ Snap`.
 - Character + hint: Figma "Home / Normal" (`772:878`) → `hello-illustration.svg` (414×301) + the crayon as its own button (`crayon.svg`, Figma `773:1008`). Hint "Grab the crayon to learn more about me :)" is real text above the arrow.
 - **Crayon mode** (`src/components/CrayonMode.astro`, spec: `Crayon mode build spec.pdf`, Figma section "08 · Crayon mode prototype"): click the crayon → orange brush marks (`/crayon-underline.svg`, `/crayon-circle.svg`) draw in on the logo, "Nghi!", "magic", ":)", and both credentials. Each mark opens a note (copy from Figma components `773:1013`…`779:1245`); one at a time, closes on outside click, the same mark, or Esc. Toast once per visit, "Put the crayon back" pill (or Esc) exits. Phones: notes are a bottom sheet. The wand is off while crayon mode is on.
-- Featured cards (4), in this order: A Wish from Home, Fit Loop, Transfer Resource Website, Carot's Memories Camera. For now they link to the Notion write-ups (open in a new tab). Then a "more projects →" button (to Notion for now).
-- Nav for now: work → `/work` (not built yet), play + about → Notion, contact → LinkedIn.
+- Featured cards (4), in this order: A Wish from Home, Fit Loop, Transfer Resource Website, Carot's Memories Camera. For now they link to the Notion write-ups (open in a new tab). Below them, a **"more projects ↓"** button opens every non-featured project as smaller cards, 2 per row (YOUtopia, Voice Note Drop for now); it turns into "show less ↑". All work lives on the homepage; there is no separate Work page.
+- Nav for now: work → `/#work` (scrolls to the cards on home), play + about → Notion, contact → LinkedIn.
 
 ### Work (`/work`), Figma `355:285`
 - "work" heading, 2-column grid of all 8 project cards (section 7). Use **CSS grid** so cards in the same row line up.

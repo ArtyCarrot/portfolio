@@ -9,6 +9,7 @@ import CrayonMode from '../components/CrayonMode.astro';
 import { projects } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
+const more = projects.filter((p) => !p.featured);
 ---
 <BaseLayout>
   <div class="home container">
@@ -35,13 +36,47 @@ const featured = projects.filter((p) => p.featured);
       </div>
     </section>
 
-    <section class="featured" aria-label="Featured projects">
+    <section class="featured" id="work" aria-label="Featured projects">
       {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
-      <a class="see-more" data-cursor="More projects" href="https://carotportfolio.notion.site/" target="_blank" rel="noopener"><span>more projects →</span></a>
+      {more.length > 0 && (
+        <section class="more" aria-label="More projects">
+          <button class="see-more" type="button" aria-expanded="false" aria-controls="more-panel" data-more-toggle>
+            <span data-more-label>more projects</span>
+            <span class="see-more__arrow" aria-hidden="true">↓</span>
+          </button>
+          <div class="more__panel" id="more-panel" data-more-panel inert>
+            <div class="more__grid">
+              {more.map((p) => <ProjectCard project={p} small />)}
+            </div>
+          </div>
+        </section>
+      )}
     </section>
   </div>
   <CrayonMode />
 </BaseLayout>
+
+<script>
+  // "more projects ↓" opens the rest of the work under the featured cards (and "show less ↑" closes it)
+  const toggle = document.querySelector<HTMLButtonElement>('[data-more-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-more-panel]');
+  const label = toggle?.querySelector<HTMLElement>('[data-more-label]');
+  if (toggle && panel && label) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'show less' : 'more projects';
+      panel.inert = !open; // closed cards can't be tabbed to
+      panel.classList.remove('is-done');
+      panel.classList.toggle('is-open', open);
+      // no animation to wait for with reduced motion
+      if (open && window.matchMedia('(prefers-reduced-motion: reduce)').matches) panel.classList.add('is-done');
+    });
+    panel.addEventListener('transitionend', (e) => {
+      if (e.target === panel && panel.classList.contains('is-open')) panel.classList.add('is-done');
+    });
+  }
+</script>
 
 <script>
   import { createFloatText } from '../scripts/float-text';
@@ -370,23 +405,57 @@ const featured = projects.filter((p) => p.featured);
   }
 
   .featured { display: flex; flex-direction: column; gap: var(--space-5); }
+  /* nav "work" jumps here; leave room for the sticky header */
+  .featured { scroll-margin-top: calc(64px + var(--space-5)); }
+  /* the rest of the work: a "more projects" button that opens smaller cards, 2 per row */
+  .more { display: flex; flex-direction: column; margin-top: var(--space-4); }
   .see-more {
     align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
+    border: 0;
     border-radius: 22px;
+    background: none;
+    font: inherit;
     font-size: 20px;
     line-height: 32px;
     color: var(--color-text-primary);
-    transition: box-shadow 200ms ease-out, transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
   }
-  .see-more span { opacity: 0.6; }
-  .see-more:hover, .see-more:focus-visible {
-    box-shadow: inset 0 0 0 3px var(--color-accent-yellow);
-    outline: none;
-    transform: scale(1.06);
+  /* quiet hover, same as the nav links: grey text just turns black */
+  .see-more > span { opacity: 0.6; transition: opacity 200ms ease-out; }
+  .see-more:hover > span, .see-more:focus-visible > span { opacity: 1; }
+  .see-more__arrow { display: inline-block; transition: transform 300ms ease-out; }
+  .see-more[aria-expanded='true'] .see-more__arrow { transform: rotate(180deg); }
+  /* opens smoothly: the row grows from 0 to its full height */
+  .more__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .more__panel.is-open { grid-template-rows: 1fr; }
+  .more__panel > .more__grid {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+  .more__panel.is-open > .more__grid { opacity: 1; padding-top: var(--space-5); }
+  /* once open, let the cards' hover outline and bounce spill out again */
+  .more__panel.is-done > .more__grid { overflow: visible; }
   @media (prefers-reduced-motion: reduce) {
-    .see-more, .see-more:hover, .see-more:focus-visible { transform: none; }
+    .more__panel, .more__panel > .more__grid, .see-more__arrow { transition: none; }
+  }
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7); /* cards bleed 16px each side, so this leaves room for the hover outline */
+    row-gap: var(--space-5);
+  }
+  @media (max-width: 767px) {
+    .more__grid { grid-template-columns: minmax(0, 1fr); }
   }
 
 

@@ -5,7 +5,7 @@ interface Props { current?: string; compact?: boolean }
 const { current, compact = false } = Astro.props;
 
 const links = [
-  { label: 'work', href: '/work' },
+  { label: 'work', href: '/#work' }, // all work lives on the homepage
   // for now: Notion. Switch back to /play and /about once those pages exist.
   { label: 'play', href: 'https://carotportfolio.notion.site/#eb5215c3a89082a9b9e9819649fa723c' }, // "Fun Works"
   { label: 'about', href: 'https://carotportfolio.notion.site/' },

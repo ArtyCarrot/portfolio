@@ -3,21 +3,21 @@ import { getImage } from 'astro:assets';
 import Tag from './Tag.astro';
 import type { Project } from '../data/projects';
 
-interface Props { project: Project; eager?: boolean }
-const { project, eager = false } = Astro.props;
+interface Props { project: Project; eager?: boolean; small?: boolean }
+const { project, eager = false, small = false } = Astro.props;
 const poster = project.poster
   ? await getImage({ src: project.poster, format: 'webp', width: 1104, quality: 75 })
   : undefined;
 ---
 <a
-  class="project-card"
+  class:list={['project-card', { 'project-card--small': small }]}
   data-cursor="View project"
   href={project.href}
   {...(project.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
 >
   <div
     class:list={['media', `media--${project.mediaStyle}`]}
-    style={project.mediaBg ? `--media-bg: ${project.mediaBg}` : undefined}
+    style={[project.mediaBg && `--media-bg: ${project.mediaBg}`, project.mediaPosition && `--media-pos: ${project.mediaPosition}`].filter(Boolean).join('; ') || undefined}
   >
     {project.video ? (
       <video
@@ -130,6 +130,7 @@ const poster = project.poster
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--media-pos, 50% 50%);
   }
   .media--framed video, .media--framed img {
     position: absolute;
@@ -165,6 +166,10 @@ const poster = project.poster
     font-weight: 300;
     color: var(--color-text-muted);
   }
+
+  /* smaller cards (the "more projects" grid on home): Sub title 2 titles */
+  .project-card--small .title { font-size: 20px; line-height: 28px; }
+  .project-card--small .media { border-radius: 22px; }
 
   @media (max-width: 767px) {
     .title { font-size: 22px; line-height: 28px; }
