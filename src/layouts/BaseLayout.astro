@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
+import StarCursor from '../components/StarCursor.astro';
 
 interface Props {
   title?: string;
@@ -33,5 +34,6 @@ const {
     <main id="main">
       <slot />
     </main>
+    <StarCursor />
   </body>
 </html>

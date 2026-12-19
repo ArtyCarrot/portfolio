@@ -164,6 +164,8 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 **ProjectCard** (from `344:81`): rounded image/video (radius 30, ratio 552:302) on a soft background, then title (Sub title 2) + 2 tags (pill, 1.5px black outline, Caption) on one row, then a 1–2 line description (Body 2, muted). Hover / focus: 5px `--color-accent-yellow` outline + springy flex (scale 1.025, 450ms `cubic-bezier(0.34, 1.56, 0.64, 1)`). Whole card is one link. Videos play only on hover / focus (on phones, while on screen).
 
+**StarCursor** (`src/components/StarCursor.astro`, on every page): desktop mouse only. The cursor is a small star that inverts what it passes over (`mix-blend-mode: difference`). Over links/buttons it grows a bit and turns; elements tagged `data-cursor="…"` also show a tiny label next to it (cards "View project", wand "Pick up the wand", crayon "Grab the crayon", name "Psst, click me"). Labels are a small black pill with white text. Steps aside while the wand is held; in crayon mode the crayon stays the cursor and each mark shows its own teaser pill (`data-teaser`), hidden while that note is open.
+
 **Tag**: pill, `padding: 4px 12px`, border 1.5px `--color-border-strong`, Caption.
 
 **SideNav** (case studies, from `449:330`): sticky on desktop (`position: sticky; top: var(--space-7)`), 200px wide, items 16px apart, Body 2.

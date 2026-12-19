@@ -15,20 +15,20 @@ const featured = projects.filter((p) => p.featured);
     <section class="intro" aria-labelledby="hero-heading">
       <div class="intro-inner">
         <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I design for people first, magic second :)">
-          <span class="line">Hi, I'm <span class="crayon-spot name-swap" data-note="name" data-mark="underline" data-normal-button role="button" tabindex="0" aria-pressed="false" title="psst, I have a nickname">Nghi!</span></span>
+          <span class="line">Hi, I'm <span class="crayon-spot name-swap" data-note="name" data-mark="underline" data-teaser="Say my name" data-normal-button data-cursor="Psst, click me" role="button" tabindex="0" aria-pressed="false">Nghi!</span></span>
           <span class="line">I design for <span class="hl-orange">people first,</span></span>
-          <span class="line hl-yellow"><span class="crayon-spot" data-note="magic" data-mark="underline">mag<span class="magic-i"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> second <span class="crayon-spot" data-note="smile" data-mark="circle">:)</span></span>
+          <span class="line hl-yellow"><span class="crayon-spot" data-note="magic" data-mark="underline" data-teaser="What's magical">mag<span class="magic-i" data-cursor="Pick up the wand"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> second <span class="crayon-spot" data-note="smile" data-teaser="Why kaomoji?" data-mark="circle">:)</span></span>
         </h1>
         <ul class="credentials">
-          <li><span class="crayon-spot" data-note="ucsd" data-mark="underline">HCI Student @UCSD</span></li>
+          <li><span class="crayon-spot" data-note="ucsd" data-mark="underline" data-teaser="My school">HCI Student @UCSD</span></li>
           <li class="sep" aria-hidden="true"><Star width="13" height="12" /></li>
-          <li><span class="crayon-spot" data-note="snap" data-mark="underline">Prev AR @ Snap</span></li>
+          <li><span class="crayon-spot" data-note="snap" data-mark="underline" data-teaser="My time at Snap">Prev AR @ Snap</span></li>
         </ul>
         <!-- Figma "Home / Normal" (772:878): mascot + hint, with the crayon (773:1008) as its own button -->
         <div class="hello-art">
           <HelloIllustration class="hello-art__drawing" aria-hidden="true" />
           <p class="hello-art__note" aria-hidden="true">Grab the crayon to learn<br />more about me :)</p>
-          <button class="crayon-pickup" type="button" aria-label="Pick up the crayon to learn more about Nghi" data-crayon-pickup>
+          <button class="crayon-pickup" type="button" data-cursor="Grab the crayon" aria-label="Pick up the crayon to learn more about Nghi" data-crayon-pickup>
             <CrayonDoodle class="crayon-pickup__crayon" aria-hidden="true" />
           </button>
         </div>
@@ -37,7 +37,7 @@ const featured = projects.filter((p) => p.featured);
 
     <section class="featured" aria-label="Featured projects">
       {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
-      <a class="see-more" href="https://carotportfolio.notion.site/" target="_blank" rel="noopener"><span>more projects →</span></a>
+      <a class="see-more" data-cursor="More projects" href="https://carotportfolio.notion.site/" target="_blank" rel="noopener"><span>more projects →</span></a>
     </section>
   </div>
   <CrayonMode />

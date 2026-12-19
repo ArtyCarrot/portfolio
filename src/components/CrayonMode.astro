@@ -28,13 +28,14 @@ import snap from '../assets/crayon/snap.png';
 
 <!-- One template per note. Copy is exactly from the Figma components (773:1013 … 779:1245). -->
 <template id="note-logo">
-  <p class="crayon-note__title" id="crayon-note-title">I designed this logo myself! Can you see an N and a T in it?</p>
+  <p class="crayon-note__title" id="crayon-note-title">I designed this logo myself!</p>
+  <p class="crayon-note__body">I wanted a cute little carrot for my name, with my birth name initials hidden inside. Can you see an N and a T in it?</p>
 </template>
 
 <template id="note-name">
   <p class="crayon-note__title" id="crayon-note-title">My name is Nghi and Carot :,D</p>
   <p class="crayon-note__body">
-    My birth name is Nghi <button class="crayon-note__speaker" type="button" aria-label="Hear how to say Nghi" data-say-name><span aria-hidden="true">🔊</span></button>, but my family has always called me Cà Rốt, carrot in Vietnamese! I've used it everywhere ever since. If my name is tricky to say, just call me Carrot. I think the name is really cute and has its own charm too :)
+    My birth name is Nghi <button class="crayon-note__speaker" type="button" aria-label="Hear how to say Nghi" data-say-name data-cursor="Hear it"><span aria-hidden="true">🔊</span></button>, but my family has always called me Cà Rốt, carrot in Vietnamese! I've used it everywhere ever since. If my name is tricky to say, just call me Carrot. I think the name is really cute and has its own charm too :)
   </p>
 </template>
 
@@ -51,17 +52,18 @@ import snap from '../assets/crayon/snap.png';
 </template>
 
 <template id="note-smile">
-  <p class="crayon-note__title" id="crayon-note-title">I love kaomoji!! THEY ARE SO CUTE <span class="kaomoji">(˶ˆvˆ˵)</span></p>
+  <p class="crayon-note__title" id="crayon-note-title">I love kaomoji!</p>
+  <p class="crayon-note__body">I love how they can show so many different emotions with just symbols and letters. AND THEY'RE SO CUTE TOO <span class="kaomoji">(˶ˆvˆ˵)</span></p>
 </template>
 
 <template id="note-ucsd">
   <p class="crayon-note__title" id="crayon-note-title">I'm a transfer student from Cosumnes River College, now in my 3rd year at UCSD!</p>
-  <Image class="crayon-note__photo" src={ucsd} alt="Me and a friend smiling next to the big UC San Diego trident sign" width={372} densities={[1, 2]} />
+  <Image class="crayon-note__photo" src={ucsd} data-teaser="Me and my best friend, getting ready for our first semester!" alt="Me and my best friend smiling next to the big UC San Diego trident sign, getting ready for our first semester" width={372} densities={[1, 2]} />
 </template>
 
 <template id="note-snap">
   <p class="crayon-note__title" id="crayon-note-title">I am a Snap Lens Academy Scholar 2026 :)</p>
-  <Image class="crayon-note__photo" src={snap} alt="A video call grid of the Snap Lens Academy scholars wearing Spectacles" width={345} densities={[1, 2]} />
+  <Image class="crayon-note__photo" src={snap} data-teaser="Me and my cohort trying Snap Spectacles for the first time!" alt="A video call grid of the Snap Lens Academy scholars wearing Spectacles" width={345} densities={[1, 2]} />
 </template>
 
 <audio src="/media/name.m4a" preload="none" data-name-audio></audio>

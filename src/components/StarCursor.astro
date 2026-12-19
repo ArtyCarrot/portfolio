@@ -1,0 +1,152 @@
+---
+// Star cursor (desktop only, mouse). The normal cursor becomes a small star that inverts whatever it
+// passes over (mix-blend-mode: difference): black on the white page, light on dark photos.
+// Over anything you can click it grows a little and a tiny label shows next to it.
+// Tag elements with data-cursor="Label" for the label; plain links and buttons just grow the star.
+// Steps aside for the wand (the wand is the cursor then) and crayon mode (the crayon is the cursor).
+---
+<div class="star-cursor" aria-hidden="true" data-star-cursor>
+  <svg class="star-cursor__star" viewBox="0 0 13.2086 11.8723"><path d="M5.70005 0.573009C6.06081 -0.191002 7.14779 -0.191003 7.50856 0.573008L8.68332 3.06085C8.83579 3.38374 9.14887 3.60084 9.50472 3.63042L12.2901 3.862C13.1924 3.93701 13.5385 5.07677 12.8302 5.64081L10.8698 7.20206C10.5634 7.44603 10.4277 7.84636 10.5225 8.22633L11.1214 10.6275C11.3318 11.4711 10.4398 12.1628 9.67518 11.749L7.08027 10.3446C6.78331 10.1839 6.4253 10.1839 6.12834 10.3446L3.53342 11.749C2.76879 12.1628 1.87676 11.4711 2.08718 10.6275L2.68613 8.22633C2.78091 7.84636 2.64517 7.44603 2.33883 7.20206L0.37839 5.64081C-0.32986 5.07677 0.0162134 3.93701 0.918503 3.862L3.70388 3.63042C4.05973 3.60084 4.37281 3.38374 4.52528 3.06085L5.70005 0.573009Z" /></svg>
+</div>
+<!-- the label lives outside the inverting star so it stays a solid black pill -->
+<span class="star-cursor__label" aria-hidden="true" data-star-label></span>
+
+<script>
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const root = document.documentElement;
+  const el = document.querySelector<HTMLElement>('[data-star-cursor]');
+  const label = document.querySelector<HTMLElement>('[data-star-label]');
+
+  if (el && label) {
+    let x = -100, y = -100, raf = 0;
+    const render = () => {
+      raf = 0;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      // pill sits to the right of the star; flips left near the right edge
+      const flip = x + label.offsetWidth + 40 > document.documentElement.clientWidth;
+      label.classList.toggle('is-flipped', flip);
+      label.style.transform = `translate(${x}px, ${y}px)`;
+    };
+
+    // the star only takes over when the wand / crayon aren't the cursor
+    const away = () => root.classList.contains('holding-wand') || !!root.dataset.crayon;
+
+    const update = (e: PointerEvent) => {
+      if (!fine.matches || e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(render);
+      const off = away();
+      root.classList.toggle('star-cursor-on', !off);
+      el.classList.toggle('is-on', !off);
+      label.classList.toggle('is-crayon', !!root.dataset.crayon);
+      if (off) {
+        // crayon mode: the crayon stays the cursor, but marks get a little teaser pill
+        // (hidden once that mark's note is open, so it never sits on the note)
+        const t = e.target as Element;
+        const spot = root.dataset.crayon ? t.closest?.<HTMLElement>('.crayon-spot[data-teaser], .crayon-note [data-teaser]') : null;
+        const show = !!spot && spot.getAttribute('aria-expanded') !== 'true';
+        // inside a note the normal arrow is back, so the pill sits closer
+        label.classList.toggle('in-note', !!spot?.closest('.crayon-note'));
+        if (show && label.textContent !== spot!.dataset.teaser) label.textContent = spot!.dataset.teaser!;
+        label.classList.toggle('is-on', show);
+        return;
+      }
+      const t = e.target as Element;
+      const tagged = t.closest?.<HTMLElement>('[data-cursor]');
+      const clicky = tagged || t.closest?.('a, button, [role="button"], label, summary');
+      el.classList.toggle('is-hover', !!clicky && !t.closest('[inert]'));
+      const text = tagged && !tagged.closest('[inert]') ? tagged.dataset.cursor! : '';
+      if (text && label.textContent !== text) label.textContent = text; // keep the old text while it fades out
+      label.classList.toggle('is-on', !!text);
+    };
+
+    window.addEventListener('pointermove', update, { passive: true });
+    window.addEventListener('pointerdown', (e) => { update(e); el.classList.add('is-down'); }, { passive: true });
+    window.addEventListener('pointerup', () => el.classList.remove('is-down'), { passive: true });
+    // picking up the wand / crayon changes who's the cursor: check again right after a click
+    window.addEventListener('click', (e) => setTimeout(() => update(e as PointerEvent), 0), true);
+    // the wand / crayon can take over without a mouse move (keyboard, Esc): hide the star right away
+    new MutationObserver(() => {
+      // only touch <html> when the class is there, or this observer would wake itself forever
+      if (away() && root.classList.contains('star-cursor-on')) {
+        el.classList.remove('is-on');
+        label.classList.remove('is-on');
+        root.classList.remove('star-cursor-on');
+      }
+    }).observe(root, { attributes: true, attributeFilter: ['class', 'data-crayon'] });
+    document.documentElement.addEventListener('mouseleave', () => { el.classList.remove('is-on'); label.classList.remove('is-on'); });
+  }
+</script>
+
+<style is:global>
+  .star-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 990;
+    pointer-events: none;
+    color: #fff;
+    mix-blend-mode: difference; /* inverts what's under it */
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  .star-cursor.is-on { opacity: 1; }
+  .star-cursor__star {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 16px;
+    max-width: none; /* global svg max-width:100% would squash it in the 0-wide box */
+    fill: currentColor;
+    overflow: visible;
+    translate: -50% -50%; /* the star's center is the cursor point */
+    transition: scale 250ms cubic-bezier(0.34, 1.56, 0.64, 1), rotate 250ms ease-out;
+  }
+  /* over something clickable: a bit bigger, a little turn */
+  .star-cursor.is-hover .star-cursor__star { scale: 1.9; rotate: 18deg; }
+  .star-cursor.is-down .star-cursor__star { scale: 0.85; }
+  .star-cursor.is-hover.is-down .star-cursor__star { scale: 1.6; }
+  /* the label: a small black pill next to the star (doesn't invert, so it always reads) */
+  .star-cursor__label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 991;
+    pointer-events: none;
+  }
+  .star-cursor__label {
+    --gap: 22px;
+    padding: 6px 12px;
+    margin: -16px 0 0 0; /* centered on the cursor line (pill is 32 tall) */
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+    opacity: 0;
+    translate: calc(var(--gap) - 6px) 0;
+    scale: 0.9;
+    transform-origin: left center;
+    transition: opacity 150ms ease-out, translate 200ms ease-out, scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* the crayon cursor is bigger than the star and points from its top-left, so the pill sits a bit further out */
+  .star-cursor__label.is-crayon { --gap: 38px; margin-top: -2px; }
+  .star-cursor__label.is-crayon.in-note { --gap: 20px; margin-top: -4px; }
+  .star-cursor__label.is-on { opacity: 1; translate: var(--gap) 0; scale: 1; }
+  .star-cursor__label.is-flipped { translate: calc(-100% - var(--gap) + 6px) 0; transform-origin: right center; }
+  .star-cursor__label.is-flipped.is-on { translate: calc(-100% - var(--gap)) 0; }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.star-cursor-on, html.star-cursor-on * { cursor: none !important; }
+  }
+  @media not ((hover: hover) and (pointer: fine)) { .star-cursor, .star-cursor__label { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .star-cursor__star { transition: none; }
+    .star-cursor__label { transition: opacity 150ms ease-out; scale: 1; }
+    .star-cursor.is-hover .star-cursor__star { rotate: 0deg; }
+  }
+</style>
