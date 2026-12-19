@@ -243,8 +243,10 @@ const more = projects.filter((p) => !p.featured);
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: var(--space-8);
     padding-top: var(--space-8);
-    padding-bottom: var(--space-8);
   }
+  /* the space under the last card lives inside the cards column (not under the whole grid),
+     so the sticky hello side stays put all the way to the bottom of the page */
+  .featured { padding-bottom: var(--space-8); }
 
   /* Big screens: more breathing room between the hello and the cards.
      Cards trim to 680px (still bigger than the live 552) so the hello column keeps its width. */
