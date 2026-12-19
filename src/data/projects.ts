@@ -83,8 +83,7 @@ export const projects: Project[] = [
   {
     title: 'Voice Note Drop',
     tags: ['Hackathon', 'AR'],
-    // copy as in Figma (it repeats the Duck Class Shirt line; Nghi to replace)
-    description: 'A duck-themed class shirt with a character system so all 30 classmates felt represented.',
+    description: 'An AR experience for SPECS where you can leave a note anywhere, and others can find it in the exact same spot later to reply or react.',
     href: 'https://carotportfolio.notion.site/', // no write-up yet: Notion home for now
     poster: voiceNotePoster,
     mediaAlt: 'Voice Note Drops in AR: a city street with floating Leave a Message and Discover buttons.',
