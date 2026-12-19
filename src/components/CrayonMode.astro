@@ -22,6 +22,8 @@ import snap from '../assets/crayon/snap.png';
   </svg>
 </button>
 
+<!-- phones: the page dims + blurs behind an open note (tap it to close) -->
+<div class="crayon-backdrop" aria-hidden="true" data-crayon-backdrop hidden></div>
 <div class="crayon-note" role="dialog" aria-labelledby="crayon-note-title" data-crayon-note hidden></div>
 
 <!-- One template per note. Copy is exactly from the Figma components (773:1013 … 779:1245). -->
@@ -73,6 +75,17 @@ import snap from '../assets/crayon/snap.png';
   const exitBtn = document.querySelector<HTMLButtonElement>('[data-crayon-exit]');
   const toast = document.querySelector<HTMLElement>('[data-crayon-toast]');
   const note = document.querySelector<HTMLElement>('[data-crayon-note]');
+  const backdrop = document.querySelector<HTMLElement>('[data-crayon-backdrop]');
+  // the note's own X (shown on phones, where the note sits in the middle of the screen)
+  const closeX = () => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'crayon-note__close';
+    b.setAttribute('aria-label', 'Close note');
+    b.dataset.noteClose = '';
+    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    return b;
+  };
   const audio = document.querySelector<HTMLAudioElement>('[data-name-audio]');
   const spots = Array.from(document.querySelectorAll<HTMLElement>('.crayon-spot'));
 
@@ -184,16 +197,18 @@ import snap from '../assets/crayon/snap.png';
       note.style.top = `${Math.round(Math.max(GAP, y))}px`;
     };
 
-    const openNote = (spot: HTMLElement) => {
+    const openNote = (spot: HTMLElement, byKeyboard = false) => {
       const key = spot.dataset.note!;
       if (openKey === key) return closeNote(true);
       closeNote(false);
       hideToast();
       const tpl = document.getElementById(`note-${key}`) as HTMLTemplateElement | null;
       if (!tpl) return;
-      note.replaceChildren(tpl.content.cloneNode(true));
+      note.replaceChildren(closeX(), tpl.content.cloneNode(true));
       note.dataset.key = key;
       note.hidden = false;
+      if (backdrop) backdrop.hidden = false;
+      root.classList.add('crayon-note-open');
       openKey = key;
       openSpot = spot;
       spot.setAttribute('aria-expanded', 'true');
@@ -202,14 +217,16 @@ import snap from '../assets/crayon/snap.png';
       note.classList.remove('is-on');
       void note.offsetWidth;
       note.classList.add('is-on');
-      // keyboard users land in the note when it has something to press (the name's speaker)
-      note.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+      // keyboard users land in the note (the name's speaker, or the X on phones); taps don't move focus
+      if (byKeyboard) note.querySelector<HTMLElement>('button:not([hidden]):not(.crayon-note__close), .crayon-note__close')?.focus({ preventScroll: true });
     };
 
     function closeNote(refocus: boolean) {
       if (!openKey) return;
       audio?.pause();
       note!.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+      root.classList.remove('crayon-note-open');
       note!.classList.remove('is-on');
       note!.replaceChildren();
       openSpot?.setAttribute('aria-expanded', 'false');
@@ -228,7 +245,8 @@ import snap from '../assets/crayon/snap.png';
       if (draw.consumeClick()) return; // that was a doodle, not a click
       const t = e.target as HTMLElement;
       const spot = t.closest<HTMLElement>('.crayon-spot');
-      if (spot) { e.preventDefault(); openNote(spot); return; } // (the logo mark sits on a link)
+      if (spot) { e.preventDefault(); openNote(spot, e.detail === 0); return; } // (the logo mark sits on a link)
+      if (t.closest('[data-note-close]')) { closeNote(e.detail === 0); return; }
       if (t.closest('[data-say-name]')) {
         if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
         return;
@@ -239,7 +257,7 @@ import snap from '../assets/crayon/snap.png';
     document.addEventListener('keydown', (e) => {
       if (!root.dataset.crayon) return;
       const spot = (e.target as HTMLElement).closest?.<HTMLElement>('.crayon-spot');
-      if (spot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNote(spot); return; }
+      if (spot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNote(spot, true); return; }
       if (e.key !== 'Escape' || root.classList.contains('holding-wand')) return;
       if (openKey) closeNote(true);
       else exit();
@@ -420,21 +438,53 @@ import snap from '../assets/crayon/snap.png';
   .crayon-note__speaker:hover, .crayon-note__speaker:focus-visible { transform: scale(1.2); }
   .crayon-note__speaker:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; }
 
-  /* phones: notes come up as a bottom sheet */
+  /* the X inside a note: phones only (desktop closes by clicking outside, the mark again, or Esc) */
+  .crayon-note__close { display: none; }
+  .crayon-backdrop { display: none; }
+
+  /* phones: the note pops up in the middle of the screen, the page behind dims and blurs */
   @media (max-width: 767px) {
-    .crayon-note {
-      left: 0 !important;
-      right: 0;
-      top: auto !important;
-      bottom: 0;
-      width: auto;
-      max-width: none;
-      max-height: 70vh;
-      padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
-      border-width: 2px 0 0;
-      border-radius: 16px 16px 0 0;
+    .crayon-backdrop:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      background: rgb(17 17 17 / 0.28);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      animation: crayon-pop-in 200ms ease-out;
     }
-    @keyframes crayon-note-in { from { transform: translateY(24px); opacity: 0; } }
+    html.crayon-note-open { overflow: hidden; } /* the page stays put while the note is open */
+    .crayon-note {
+      inset: 0 !important;
+      margin: auto;
+      width: calc(100vw - 2 * var(--space-5));
+      max-width: 408px;
+      height: fit-content;
+      max-height: 80vh;
+      padding-top: 44px; /* room for the X */
+    }
+    .crayon-note__close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: var(--space-2);
+      right: var(--space-2);
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: none;
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+    /* the 4 magic pictures fit the narrower box */
+    .crayon-note__row { gap: var(--space-3); }
+    .crayon-note__row img { height: 48px; }
+    .crayon-note__close:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; }
+    @keyframes crayon-note-in { from { transform: translateY(8px) scale(0.97); opacity: 0; } }
     .crayon-toast { top: 72px; font-size: 14px; line-height: 20px; }
     /* phones: just a round X (48px, easy to tap) */
     .crayon-exit { width: 48px; height: 48px; padding: 0; justify-content: center; gap: 0; }
@@ -445,6 +495,6 @@ import snap from '../assets/crayon/snap.png';
   @media (prefers-reduced-motion: reduce) {
     .crayon-spot, .crayon-spot::after { transform: none !important; }
     .crayon-spot::after, .crayon-toast, .crayon-exit, .crayon-pickup, .hello-art__note { transition: none !important; }
-    .crayon-note.is-on, .crayon-exit { animation: none; }
+    .crayon-note.is-on, .crayon-exit, .crayon-backdrop { animation: none !important; }
   }
 </style>
