@@ -24,6 +24,8 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {/* muted visitors see the right speaker icon from the first paint */}
+    <script is:inline>try { if (localStorage.getItem('carot-sound') === 'off') document.documentElement.classList.add('sound-off'); } catch {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />

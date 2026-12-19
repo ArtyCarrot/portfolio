@@ -6,6 +6,8 @@
 // Text is only split into letters while the wand is in hand, and put back exactly
 // as it was afterwards, so normal reading (and screen readers) never see the split.
 
+import { sfx } from './sfx';
+
 const TARGETS = [
   '.hero .line',
   '.credentials li',
@@ -160,6 +162,7 @@ export function createFloatText() {
         // touched by the star: break free, pushed away from it
         l.free = true;
         l.el.classList.add('is-free');
+        sfx.ting();
         const ang = Math.atan2(hy + l.y - tip!.y, hx + l.x - tip!.x) + (Math.random() - 0.5) * 1.2;
         const speed = 2 + Math.random() * 2;
         l.vx = Math.cos(ang) * speed;

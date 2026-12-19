@@ -22,6 +22,7 @@ const links = [
     {/* Crayon mode (homepage): a circle mark over the carrot. Inert until the crayon is picked up. */}
     {compact && <span class="crayon-spot crayon-spot--logo" data-note="logo" data-mark="circle" data-label="About my logo" data-teaser="Why a carrot?"></span>}
   </span>
+  <div class="header-end">
   {compact && (
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-menu-toggle>
       <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -40,10 +41,46 @@ const links = [
       ))}
     </ul>
   </nav>
+  {/* sound effects on / off (remembered). The icon follows html.sound-off. */}
+  <button class="sound-toggle" type="button" aria-pressed="true" aria-label="Sound effects" data-sound-toggle data-cursor="Sound off">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      <g class="sound-toggle__on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></g>
+      <g class="sound-toggle__off"><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></g>
+    </svg>
+  </button>
+  </div>
  </div>
 </header>
 
 <script>
+  import { sfx, soundOn, setSound } from '../scripts/sfx';
+
+  // Speaker button: sound effects on / off (remembered between visits)
+  const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+  const syncSound = () => {
+    const on = soundOn();
+    document.documentElement.classList.toggle('sound-off', !on);
+    soundBtn?.setAttribute('aria-pressed', String(on));
+    soundBtn?.setAttribute('aria-label', on ? 'Sound effects on' : 'Sound effects off');
+    if (soundBtn) soundBtn.dataset.cursor = on ? 'Sound off' : 'Sound on';
+  };
+  syncSound();
+  soundBtn?.addEventListener('click', () => {
+    setSound(!soundOn());
+    syncSound();
+    sfx.tap(); // a little pop so you hear that it's back on
+  });
+
+  // A soft pop for every ordinary link and button. The wand, crayon, notes and name
+  // make their own sounds, so they're left out here.
+  const OWN_SOUND = '.magic-i, .name-swap, [data-crayon-pickup], [data-crayon-exit], .crayon-spot, [data-note-close], [data-say-name], [data-wand-exit], [data-sound-toggle]';
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element).closest?.('a[href], button, [role="button"]');
+    if (!el || el.closest(OWN_SOUND)) return;
+    sfx.tap();
+  });
+
   // The nav is always on screen. Once the page scrolls, show a thin line under it
   // so it doesn't blend into the content passing behind.
   const bar = document.querySelector<HTMLElement>('[data-site-header]');
@@ -97,7 +134,31 @@ const links = [
   .logo { display: inline-flex; padding: var(--space-2); margin-left: calc(-1 * var(--space-2)); transition: transform 200ms ease-out; }
   .logo:hover, .logo:focus-visible { transform: rotate(-6deg); }
 
+  .header-end { display: flex; align-items: center; gap: var(--space-6); }
   ul { display: flex; gap: var(--space-6); list-style: none; margin: 0; padding: 0; }
+
+  /* speaker: quiet like the nav links, full black on hover / focus */
+  .sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-primary);
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 200ms ease-out;
+  }
+  .sound-toggle:hover, .sound-toggle:focus-visible { opacity: 1; }
+  .sound-toggle svg { max-width: none; }
+  .sound-toggle__off { display: none; }
+  :global(html.sound-off) .sound-toggle__on { display: none; }
+  :global(html.sound-off) .sound-toggle__off { display: inline; }
   nav a {
     display: inline-block;
     padding: 10px;
@@ -157,7 +218,9 @@ const links = [
 
   @media (max-width: 767px) {
     .is-compact .site-header { position: relative; }
-    .is-compact .menu-toggle { display: inline-flex; }
+    .is-compact .menu-toggle { display: inline-flex; order: 2; } /* speaker sits left of the menu button */
+    .header-end { gap: var(--space-3); }
+    .sound-toggle { margin: 0; }
     /* the links live in a small box under the button */
     .is-compact nav {
       display: none;

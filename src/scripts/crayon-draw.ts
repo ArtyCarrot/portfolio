@@ -5,6 +5,8 @@
 //   and all clear when the crayon goes back.
 // - Strokes are stored in page coordinates, so they stay put on the page while you scroll.
 
+import { startDraw, moveDraw, stopDraw } from './sfx';
+
 type Pt = { x: number; y: number };
 type Stroke = { pts: Pt[]; done: number | null };
 
@@ -25,6 +27,7 @@ export function createCrayonDraw() {
   let current: Stroke | null = null;
   let press: (Pt & { id: number }) | null = null;
   let drew = false;
+  let last: { x: number; y: number; t: number } | null = null;
   let raf = 0;
   let on = false;
 
@@ -93,6 +96,14 @@ export function createCrayonDraw() {
       current = { pts: [{ x: press.x, y: press.y }], done: null };
       strokes.push(current);
       drew = true;
+      startDraw();
+      last = { x: e.pageX, y: e.pageY, t: performance.now() };
+    }
+    // the scratch sound follows how fast the crayon moves
+    const now = performance.now();
+    if (last && now > last.t) {
+      moveDraw(Math.hypot(e.pageX - last.x, e.pageY - last.y) / (now - last.t));
+      last = { x: e.pageX, y: e.pageY, t: now };
     }
     // use every sample the browser has for a smooth line on fast moves
     const evs = e.getCoalescedEvents?.() ?? [e];
@@ -103,6 +114,8 @@ export function createCrayonDraw() {
     if (!press || e.pointerId !== press.id) return;
     if (current) current.done = performance.now();
     current = null;
+    last = null;
+    stopDraw();
     press = null;
     kick();
   };
@@ -138,6 +151,8 @@ export function createCrayonDraw() {
       raf = 0;
       strokes = [];
       current = null;
+      last = null;
+      stopDraw();
       press = null;
       const c = canvas;
       canvas = null;

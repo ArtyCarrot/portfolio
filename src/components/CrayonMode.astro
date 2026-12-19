@@ -70,6 +70,7 @@ import snap from '../assets/crayon/snap.png';
 
 <script>
   import { createCrayonDraw } from '../scripts/crayon-draw';
+  import { sfx } from '../scripts/sfx';
 
   const root = document.documentElement;
   const draw = createCrayonDraw();
@@ -201,7 +202,7 @@ import snap from '../assets/crayon/snap.png';
 
     const openNote = (spot: HTMLElement, byKeyboard = false) => {
       const key = spot.dataset.note!;
-      if (openKey === key) return closeNote(true);
+      if (openKey === key) { sfx.noteClose(); return closeNote(true); }
       closeNote(false);
       hideToast();
       const tpl = document.getElementById(`note-${key}`) as HTMLTemplateElement | null;
@@ -214,6 +215,7 @@ import snap from '../assets/crayon/snap.png';
       openKey = key;
       openSpot = spot;
       spot.setAttribute('aria-expanded', 'true');
+      sfx.noteOpen();
       placeNote();
       note.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', placeNote, { once: true }));
       note.classList.remove('is-on');
@@ -238,9 +240,9 @@ import snap from '../assets/crayon/snap.png';
     }
 
     // e.detail is 0 when the button was pressed with Enter / Space
-    pickup.addEventListener('click', (e) => { e.stopPropagation(); enter(e.detail === 0); });
+    pickup.addEventListener('click', (e) => { e.stopPropagation(); sfx.crayonUp(spots.length); enter(e.detail === 0); });
     // back to the crayon with the keyboard only; a tap shouldn't leave a focus ring on it
-    exitBtn.addEventListener('click', (e) => { e.stopPropagation(); exit(e.detail === 0); });
+    exitBtn.addEventListener('click', (e) => { e.stopPropagation(); sfx.crayonDown(); exit(e.detail === 0); });
 
     document.addEventListener('click', (e) => {
       if (!root.dataset.crayon) return;
@@ -248,12 +250,12 @@ import snap from '../assets/crayon/snap.png';
       const t = e.target as HTMLElement;
       const spot = t.closest<HTMLElement>('.crayon-spot');
       if (spot) { e.preventDefault(); openNote(spot, e.detail === 0); return; } // (the logo mark sits on a link)
-      if (t.closest('[data-note-close]')) { closeNote(e.detail === 0); return; }
+      if (t.closest('[data-note-close]')) { sfx.noteClose(); closeNote(e.detail === 0); return; }
       if (t.closest('[data-say-name]')) {
         if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
         return;
       }
-      if (!t.closest('.crayon-note')) closeNote(false); // click outside
+      if (!t.closest('.crayon-note') && openKey) { sfx.noteClose(); closeNote(false); } // click outside
     });
 
     document.addEventListener('keydown', (e) => {
@@ -261,8 +263,8 @@ import snap from '../assets/crayon/snap.png';
       const spot = (e.target as HTMLElement).closest?.<HTMLElement>('.crayon-spot');
       if (spot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNote(spot, true); return; }
       if (e.key !== 'Escape' || root.classList.contains('holding-wand')) return;
-      if (openKey) closeNote(true);
-      else exit();
+      if (openKey) { sfx.noteClose(); closeNote(true); }
+      else { sfx.crayonDown(); exit(); }
     });
 
     window.addEventListener('resize', placeNote);
