@@ -45,7 +45,7 @@ import snap from '../assets/crayon/snap.png';
     <Image src={magic4} alt="A pile of handmade cards and notes" height={64} densities={[1, 2]} />
   </div>
   <p class="crayon-note__body crayon-note__body--big">I believe that magic comes from kindness and fun. It brings love and joy, and inspires people to pass it on :)</p>
-  <p class="crayon-note__clue">psst... put the crayon back and look for the wand ✨</p>
+  <p class="crayon-note__clue">psst... put the crayon back and look for the wand</p>
 </template>
 
 <template id="note-smile">
@@ -109,7 +109,7 @@ import snap from '../assets/crayon/snap.png';
     // Cards, nav links, the logo link and the phone menu go quiet (no hover, no click, no Tab).
     const quiet = () => document.querySelectorAll<HTMLElement>('.featured, #site-nav, .logo, [data-menu-toggle]');
 
-    const enter = () => {
+    const enter = (byKeyboard = false) => {
       root.dataset.crayon = 'on';
       quiet().forEach((el) => { el.inert = true; });
       draw.start();
@@ -127,7 +127,8 @@ import snap from '../assets/crayon/snap.png';
         showToast();
         try { sessionStorage.setItem('crayonToast', '1'); } catch {}
       }
-      spots[0]?.focus({ preventScroll: true });
+      // keyboard users continue on the first mark; taps and clicks don't move focus (no focus ring on the logo)
+      if (byKeyboard) spots[0]?.focus({ preventScroll: true });
     };
 
     const exit = (refocus = true) => {
@@ -217,8 +218,10 @@ import snap from '../assets/crayon/snap.png';
       openSpot = null;
     }
 
-    pickup.addEventListener('click', (e) => { e.stopPropagation(); enter(); });
-    exitBtn.addEventListener('click', (e) => { e.stopPropagation(); exit(); });
+    // e.detail is 0 when the button was pressed with Enter / Space
+    pickup.addEventListener('click', (e) => { e.stopPropagation(); enter(e.detail === 0); });
+    // back to the crayon with the keyboard only; a tap shouldn't leave a focus ring on it
+    exitBtn.addEventListener('click', (e) => { e.stopPropagation(); exit(e.detail === 0); });
 
     document.addEventListener('click', (e) => {
       if (!root.dataset.crayon) return;
