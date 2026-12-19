@@ -116,6 +116,7 @@ import snap from '../assets/crayon/snap.png';
       spots.forEach((s) => {
         s.setAttribute('role', 'button');
         s.tabIndex = 0;
+        s.removeAttribute('aria-pressed');
         s.setAttribute('aria-expanded', 'false');
         s.setAttribute('aria-label', s.dataset.label ?? `${s.textContent?.trim()}: learn more`);
       });
@@ -136,9 +137,10 @@ import snap from '../assets/crayon/snap.png';
       quiet().forEach((el) => { el.inert = false; });
       draw.stop();
       spots.forEach((s) => {
+        s.removeAttribute('aria-expanded');
+        if ('normalButton' in s.dataset) { s.setAttribute('aria-pressed', s.textContent?.trim() === 'Carot!' ? 'true' : 'false'); s.removeAttribute('aria-label'); return; } // "Nghi!" stays a button (it flips to Carot!)
         s.removeAttribute('role');
         s.removeAttribute('tabindex');
-        s.removeAttribute('aria-expanded');
         s.removeAttribute('aria-label');
       });
       exitBtn.hidden = true;
@@ -268,6 +270,7 @@ import snap from '../assets/crayon/snap.png';
     background: url(/crayon-circle.svg) center / 100% 100% no-repeat;
   }
   .crayon-spot--logo { pointer-events: none; }
+  .crayon-spot[data-normal-button] { cursor: pointer; transform-origin: 50% 60%; }
 
   [data-crayon="on"] .crayon-spot { cursor: pointer; }
   [data-crayon="on"] .crayon-spot--logo { pointer-events: auto; }

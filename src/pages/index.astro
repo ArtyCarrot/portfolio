@@ -15,7 +15,7 @@ const featured = projects.filter((p) => p.featured);
     <section class="intro" aria-labelledby="hero-heading">
       <div class="intro-inner">
         <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I design for people first, magic second :)">
-          <span class="line">Hi, I'm <span class="crayon-spot" data-note="name" data-mark="underline">Nghi!</span></span>
+          <span class="line">Hi, I'm <span class="crayon-spot name-swap" data-note="name" data-mark="underline" data-normal-button role="button" tabindex="0" aria-pressed="false" title="psst, I have a nickname">Nghi!</span></span>
           <span class="line">I design for <span class="hl-orange">people first,</span></span>
           <span class="line hl-yellow"><span class="crayon-spot" data-note="magic" data-mark="underline">mag<span class="magic-i"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> second <span class="crayon-spot" data-note="smile" data-mark="circle">:)</span></span>
         </h1>
@@ -45,6 +45,37 @@ const featured = projects.filter((p) => p.featured);
 
 <script>
   import { createFloatText } from '../scripts/float-text';
+
+  // Little surprise (outside crayon mode): click "Nghi!" and it flips to "Carot!", click again to flip back.
+  const nameEl = document.querySelector<HTMLElement>('.name-swap');
+  if (nameEl) {
+    const reduceSwap = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const swap = () => {
+      if (document.documentElement.dataset.crayon) return; // crayon mode: "Nghi!" opens its note instead
+      const toCarot = nameEl.getAttribute('aria-pressed') !== 'true';
+      const apply = () => {
+        nameEl.textContent = toCarot ? 'Carot!' : 'Nghi!';
+        nameEl.setAttribute('aria-pressed', String(toCarot));
+      };
+      if (reduceSwap.matches) return apply();
+      // flip like a card: squash, swap the word, pop back
+      nameEl.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 120, easing: 'ease-in' }).onfinish = () => {
+        apply();
+        nameEl.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.08)' }, { transform: 'scaleY(1)' }], { duration: 260, easing: 'ease-out' });
+      };
+    };
+    nameEl.addEventListener('click', swap);
+    // phones can't hover, so the name wiggles once on its own a moment after the page opens
+    if (!window.matchMedia('(hover: hover)').matches && !reduceSwap.matches) {
+      setTimeout(() => {
+        nameEl.classList.add('wiggle');
+        nameEl.addEventListener('animationend', () => nameEl.classList.remove('wiggle'), { once: true });
+      }, 1800);
+    }
+    nameEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); swap(); }
+    });
+  }
 
   // Micro interaction: the "i" in "magic" is a wand.
   // Click it and it becomes your cursor. Click anywhere (or press Esc) to put it back.
@@ -243,6 +274,19 @@ const featured = projects.filter((p) => p.featured);
     25% { transform: rotate(-10deg); }
     60% { transform: rotate(8deg); }
   }
+  /* same kind of hint for "Nghi!": a little wiggle says "click me" (only outside crayon mode) */
+  html:not([data-crayon]) .name-swap:hover,
+  html:not([data-crayon]) .name-swap:focus-visible,
+  html:not([data-crayon]) .name-swap.wiggle { animation: name-wiggle 600ms ease-in-out; }
+  @keyframes name-wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-5deg); }
+    60% { transform: rotate(4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .name-swap:hover, .name-swap:focus-visible, .name-swap.wiggle { animation: none !important; }
+  }
+
   /* while you're holding it, leave a faint ghost where it goes back */
   .magic-i.is-empty { cursor: pointer; }
   .magic-i.is-empty .magic-i__doodle { opacity: 0.18; animation: none; }
