@@ -129,6 +129,20 @@ const more = projects.filter((p) => !p.featured);
     let size = { w: 0, h: 0 };
     let touchMode = false;
     let exitBtn: HTMLButtonElement | null = null;
+    // Safari's click events don't say if a finger did it, so remember what pressed the "i"
+    let pressedWith = '';
+    slot.addEventListener('pointerdown', (e) => { pressedWith = e.pointerType; });
+    const noHover = window.matchMedia('(hover: none), (pointer: coarse)');
+    // iPhone: block the page from scrolling while you drag the wand
+    const stopScroll = (e: TouchEvent) => {
+      if ((e.target as Element).closest?.('[data-wand-exit]')) return;
+      e.preventDefault();
+    };
+    // touch moves the wand too (in case pointer events stop mid-drag)
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) target = { x: t.clientX, y: t.clientY };
+    };
 
     // Hold the wand by its handle so the star points where you're pointing
     const grip = () => ({ x: size.w * 0.15, y: size.h * 0.95 });
@@ -197,6 +211,9 @@ const more = projects.filter((p) => !p.featured);
         // drag anywhere to move it: the page stops scrolling, a touch jumps the wand to your finger
         document.documentElement.classList.add('holding-wand-touch');
         window.addEventListener('pointerdown', onMove);
+        document.addEventListener('touchmove', stopScroll, { passive: false });
+        document.addEventListener('touchstart', onTouch, { passive: true });
+        document.addEventListener('touchmove', onTouch, { passive: true });
         setTimeout(() => { if (wand) window.addEventListener('click', onTouchClick, true); }, 0);
         exitBtn = document.createElement('button');
         exitBtn.type = 'button';
@@ -220,6 +237,9 @@ const more = projects.filter((p) => !p.featured);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('click', onClickAnywhere, true);
       window.removeEventListener('pointerdown', onMove);
+      document.removeEventListener('touchmove', stopScroll);
+      document.removeEventListener('touchstart', onTouch);
+      document.removeEventListener('touchmove', onTouch);
       window.removeEventListener('click', onTouchClick, true);
       document.documentElement.classList.remove('holding-wand', 'holding-wand-touch');
       exitBtn?.remove();
@@ -254,8 +274,10 @@ const more = projects.filter((p) => !p.featured);
       if (document.documentElement.dataset.crayon && !wand) return;
       e.stopPropagation();
       if (wand) return putBack();
-      const type = (e as PointerEvent).pointerType;
-      pickUp(e, !!type && type !== 'mouse');
+      const type = (e as PointerEvent).pointerType || pressedWith;
+      const touch = type ? type !== 'mouse' : noHover.matches;
+      pressedWith = '';
+      pickUp(e, touch);
     });
   }
 </script>
@@ -314,6 +336,10 @@ const more = projects.filter((p) => !p.featured);
     display: inline-block;
     cursor: grab;
     width: 0.345em; /* about the gap a real "i" would leave between g and c */
+  }
+  /* phones: the "i" is thin, so give fingers a bigger (invisible) target */
+  @media (pointer: coarse) {
+    .magic-i::before { content: ''; position: absolute; inset: -0.35em -0.4em; }
   }
   .magic-i__letter { color: transparent; display: inline-block; width: 100%; text-align: center; }
   .magic-i__doodle {
