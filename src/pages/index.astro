@@ -114,7 +114,8 @@ const more = projects.filter((p) => !p.featured);
 
   // Micro interaction: the "i" in "magic" is a wand.
   // Click it and it becomes your cursor. Click anywhere (or press Esc) to put it back.
-  // On touch screens there's no cursor, so a tap just makes it wiggle.
+  // On touch screens: tap it and drag your finger anywhere to move it; a round X puts it back.
+  // (Taps don't drop it there, since every drag starts with a touch.)
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const slot = document.querySelector<HTMLElement>('.magic-i');
   const doodle = slot?.querySelector<SVGElement>('.magic-i__doodle');
@@ -126,6 +127,8 @@ const more = projects.filter((p) => !p.featured);
     let tilt = 0;
     let raf = 0;
     let size = { w: 0, h: 0 };
+    let touchMode = false;
+    let exitBtn: HTMLButtonElement | null = null;
 
     // Hold the wand by its handle so the star points where you're pointing
     const grip = () => ({ x: size.w * 0.15, y: size.h * 0.95 });
@@ -149,6 +152,13 @@ const more = projects.filter((p) => !p.featured);
     };
 
     const onMove = (e: PointerEvent) => { target = { x: e.clientX, y: e.clientY }; };
+    // touch: while holding, taps never open links or buttons underneath (only the X works)
+    const onTouchClick = (e: MouseEvent) => {
+      if (!wand) { window.removeEventListener('click', onTouchClick, true); return; }
+      if ((e.target as Element).closest?.('[data-wand-exit]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') putBack(); };
     // While holding the wand, any click puts it back (and doesn't open whatever was under it)
     const onClickAnywhere = (e: MouseEvent) => {
@@ -158,7 +168,8 @@ const more = projects.filter((p) => !p.featured);
       putBack();
     };
 
-    const pickUp = (e: PointerEvent | MouseEvent) => {
+    const pickUp = (e: PointerEvent | MouseEvent, touch = false) => {
+      touchMode = touch;
       const r = doodle.getBoundingClientRect();
       size = { w: r.width, h: r.height };
       wand = document.createElement('div');
@@ -182,8 +193,23 @@ const more = projects.filter((p) => !p.featured);
       document.documentElement.classList.add('holding-wand');
       window.addEventListener('pointermove', onMove);
       window.addEventListener('keydown', onKey);
-      // wait a tick so the click that picked the wand up doesn't also drop it
-      setTimeout(() => { if (wand) window.addEventListener('click', onClickAnywhere, true); }, 0);
+      if (touch) {
+        // drag anywhere to move it: the page stops scrolling, a touch jumps the wand to your finger
+        document.documentElement.classList.add('holding-wand-touch');
+        window.addEventListener('pointerdown', onMove);
+        setTimeout(() => { if (wand) window.addEventListener('click', onTouchClick, true); }, 0);
+        exitBtn = document.createElement('button');
+        exitBtn.type = 'button';
+        exitBtn.className = 'wand-exit';
+        exitBtn.dataset.wandExit = '';
+        exitBtn.setAttribute('aria-label', 'Put the wand back');
+        exitBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>';
+        exitBtn.addEventListener('click', (ev) => { ev.stopPropagation(); putBack(); });
+        document.body.appendChild(exitBtn);
+      } else {
+        // wait a tick so the click that picked the wand up doesn't also drop it
+        setTimeout(() => { if (wand) window.addEventListener('click', onClickAnywhere, true); }, 0);
+      }
       if (!reduce.matches) float.start();
       raf = requestAnimationFrame(render);
     };
@@ -193,7 +219,11 @@ const more = projects.filter((p) => !p.featured);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('click', onClickAnywhere, true);
-      document.documentElement.classList.remove('holding-wand');
+      window.removeEventListener('pointerdown', onMove);
+      window.removeEventListener('click', onTouchClick, true);
+      document.documentElement.classList.remove('holding-wand', 'holding-wand-touch');
+      exitBtn?.remove();
+      exitBtn = null;
       cancelAnimationFrame(raf);
       float.stop();
 
@@ -224,14 +254,8 @@ const more = projects.filter((p) => !p.featured);
       if (document.documentElement.dataset.crayon && !wand) return;
       e.stopPropagation();
       if (wand) return putBack();
-      if ((e as PointerEvent).pointerType && (e as PointerEvent).pointerType !== 'mouse') {
-        // touch / pen: a little wiggle instead
-        slot.classList.remove('wiggle');
-        void slot.offsetWidth;
-        slot.classList.add('wiggle');
-        return;
-      }
-      pickUp(e);
+      const type = (e as PointerEvent).pointerType;
+      pickUp(e, !!type && type !== 'mouse');
     });
   }
 </script>
@@ -493,6 +517,33 @@ const more = projects.filter((p) => !p.featured);
     filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.12));
   }
   .wand-cursor svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
+
+  /* phones: while holding the wand, dragging moves it instead of scrolling the page */
+  html.holding-wand-touch, html.holding-wand-touch body { overflow: hidden; touch-action: none; overscroll-behavior: none; }
+  html.holding-wand-touch * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* the round X that puts the wand back (same as crayon mode's X on phones) */
+  .wand-exit {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: var(--color-bg-page);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transform: translateX(-50%);
+    animation: wand-exit-in 200ms ease-out;
+  }
+  @keyframes wand-exit-in { from { opacity: 0; transform: translateX(-50%) translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .wand-exit { animation: none; } }
 
   /* letters that float near the wand (only exist while it's held) */
   .float-word { display: inline-block; position: relative; white-space: nowrap; }
