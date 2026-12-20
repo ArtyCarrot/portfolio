@@ -267,11 +267,13 @@ const screens: Screen[] = [
   /* ---------- one row = one screen ---------- */
   .fd-row {
     display: grid;
-    grid-template-columns: var(--fd-phone, 280px) 1fr;
+    /* screen + a fixed text column, centered together so short text doesn't leave a big gap on the right */
+    grid-template-columns: var(--fd-phone, 280px) minmax(0, 320px);
+    justify-content: center;
     align-items: center;
     gap: var(--space-8);
   }
-  .fd-row--specs { grid-template-columns: var(--fd-specs, 440px) 1fr; }
+  .fd-row--specs { grid-template-columns: var(--fd-specs, 440px) minmax(0, 320px); }
 
   .fd-screen { position: relative; }
   .fd-row.has-open { position: relative; z-index: 2; } /* an open note sits above the next row */
@@ -374,8 +376,7 @@ const screens: Screen[] = [
 
   /* ---------- tablet + phone: stack, screen on top ---------- */
   @media (max-width: 1023px) {
-    .fd-row--specs { grid-template-columns: 1fr; gap: var(--space-5); }
-    .fd-row--specs .fd-screen { max-width: 560px; }
+    .fd-row--specs { grid-template-columns: minmax(0, 560px); gap: var(--space-5); }
   }
   @media (max-width: 767px) {
     .fd { gap: var(--space-8); }
