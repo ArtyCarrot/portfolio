@@ -1,0 +1,306 @@
+---
+/*
+ * MotionShowcase: a Shots.so-style preview made in code.
+ * A dark stage plays the Specs clip, then the phone clip, while a "camera"
+ * slowly zooms and pans to the part of the screen that matters right now.
+ * Camera moves are keyframes tied to each video's own time, so they stay in sync.
+ * A small pill names the current step. Reduced motion: no zooms, just the clips.
+ */
+interface Props {
+  label?: string;
+}
+const { label = 'Fit Loop demo: scanning a top with Specs, then building outfits on the phone' } = Astro.props;
+---
+<figure class="showcase" data-showcase aria-label={label}>
+  <div class="showcase__stage">
+    <div class="scene scene--specs is-active" data-scene="specs">
+      <div class="cam" data-cam>
+        <video class="specs-video" src="/media/fit-loop/specs.mp4" poster="/media/fit-loop/specs-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+      </div>
+    </div>
+    <div class="scene scene--phone" data-scene="phone">
+      <div class="cam" data-cam>
+        <div class="phone">
+          <video class="phone-video" src="/media/fit-loop/phone.mp4" poster="/media/fit-loop/phone-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+      </div>
+    </div>
+    <button class="showcase__play" type="button" data-play data-cursor="Play demo" aria-label="Play the Fit Loop demo">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+    </button>
+    <p class="showcase__step" aria-live="polite"><span data-step>Scan</span></p>
+  </div>
+</figure>
+
+<style>
+  .showcase {
+    margin: 0;
+  }
+  .showcase__stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #2a2a2a 0%, var(--color-bg-inverse) 70%);
+    isolation: isolate;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.94) translateY(3%);
+    transition: opacity 700ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .scene.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  .cam {
+    will-change: transform;
+    transform-origin: 50% 50%;
+  }
+  .specs-video {
+    display: block;
+    width: 100%;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+  }
+  .scene--specs .cam {
+    width: 84%;
+  }
+  .scene--phone .cam {
+    height: 88%;
+    aspect-ratio: 440 / 960;
+  }
+  .phone {
+    height: 100%;
+    border-radius: 13% / 6%;
+    padding: 2.4%;
+    background: #1d1d1d;
+    box-shadow:
+      0 0 0 1.5px #3a3a3a,
+      0 30px 80px rgb(0 0 0 / 0.6);
+  }
+  .phone-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 11% / 5.2%;
+  }
+  /* only shows if the browser blocks muted autoplay */
+  .showcase__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    display: none;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.95);
+    color: var(--color-text-primary);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .showcase.is-blocked .showcase__play { display: grid; }
+  .showcase__play:hover,
+  .showcase__play:focus-visible { transform: scale(1.08); }
+  .showcase__play:focus-visible { outline: 3px solid var(--color-accent-yellow); outline-offset: 3px; }
+  .showcase__step {
+    position: absolute;
+    left: var(--space-5);
+    bottom: var(--space-5);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    z-index: 2;
+  }
+  @media (max-width: 767px) {
+    .showcase__stage { aspect-ratio: 1 / 1; }
+    .scene--specs .cam { width: 94%; }
+    .scene--phone .cam { height: 84%; }
+    /* only shows if the browser blocks muted autoplay */
+  .showcase__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    display: none;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.95);
+    color: var(--color-text-primary);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .showcase.is-blocked .showcase__play { display: grid; }
+  .showcase__play:hover,
+  .showcase__play:focus-visible { transform: scale(1.08); }
+  .showcase__play:focus-visible { outline: 3px solid var(--color-accent-yellow); outline-offset: 3px; }
+  .showcase__step { left: var(--space-3); bottom: var(--space-3); font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene { transition: opacity 300ms ease; transform: none; }
+  }
+</style>
+
+<script>
+  // [time, scale, focusX, focusY]; focus is 0..1 across the video.
+  type Key = [number, number, number, number];
+  type Step = [number, string];
+  const SCENES: Record<string, { keys: Key[]; steps: Step[] }> = {
+    specs: {
+      // calm on purpose: one soft push-in on the match card, then a slow drift
+      keys: [
+        [0.0, 1, 0.5, 0.5],
+        [2.4, 1, 0.5, 0.5],
+        [3.3, 1.15, 0.7, 0.55],   // match card: your size, similar pieces
+        [4.0, 1.15, 0.7, 0.55],
+        [4.9, 1, 0.5, 0.5],
+        [7.9, 1.04, 0.5, 0.5],
+      ],
+      steps: [[0, 'Scan'], [2.7, 'Match'], [4.3, 'Decide']],
+    },
+    phone: {
+      // calm too: soft push-ins on piece detected, try it on, and the outfit on you
+      keys: [
+        [0.0, 1, 0.5, 0.5],
+        [0.8, 1, 0.5, 0.5],
+        [1.6, 1.18, 0.5, 0.8],    // piece detected: brand, size, pairs with
+        [2.5, 1.18, 0.5, 0.8],
+        [3.3, 1, 0.5, 0.5],
+        [8.3, 1, 0.5, 0.5],
+        [9.0, 1.18, 0.5, 0.85],   // try it on for real
+        [9.4, 1.18, 0.5, 0.85],
+        [10.0, 1, 0.5, 0.5],      // your photo with the outfit
+        [11.1, 1.1, 0.5, 0.42],   // outfit of the day, on you vs Bitmoji
+        [13.3, 1.1, 0.5, 0.42],
+        [13.95, 1, 0.5, 0.5],
+      ],
+      steps: [[0, 'Snap'], [3.1, 'Build'], [8.6, 'Visualize']],
+    },
+  };
+  const ORDER = ['specs', 'phone'];
+
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function camAt(keys: Key[], t: number) {
+    if (t <= keys[0][0]) return keys[0];
+    for (let i = 1; i < keys.length; i++) {
+      const a = keys[i - 1], b = keys[i];
+      if (t <= b[0]) {
+        const p = ease((t - a[0]) / (b[0] - a[0] || 1));
+        return [t, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p] as Key;
+      }
+    }
+    return keys[keys.length - 1];
+  }
+
+  function setup(root: HTMLElement) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stepEl = root.querySelector<HTMLElement>('[data-step]')!;
+    const stageEl = root.querySelector<HTMLElement>('.showcase__stage')!;
+    const scenes = ORDER.map((name) => {
+      const el = root.querySelector<HTMLElement>(`[data-scene="${name}"]`)!;
+      return { name, el, cam: el.querySelector<HTMLElement>('[data-cam]')!, video: el.querySelector('video')!, ...SCENES[name] };
+    });
+    let idx = 0;
+    let visible = false;
+    let raf = 0;
+
+    // Some browsers (Safari auto-play settings, Low Power Mode) refuse even muted
+    // autoplay. Then the poster stays up and a play button appears.
+    const play = (v: HTMLVideoElement) => {
+      v.muted = true;
+      v.play().then(
+        () => root.classList.remove('is-blocked'),
+        () => root.classList.add('is-blocked')
+      );
+    };
+    root.querySelector('[data-play]')!.addEventListener('click', () => {
+      root.classList.remove('is-blocked');
+      play(scenes[idx].video);
+    });
+
+    const show = (i: number) => {
+      idx = i;
+      scenes.forEach((s, j) => s.el.classList.toggle('is-active', j === i));
+      const s = scenes[i];
+      s.video.currentTime = 0;
+      if (visible) play(s.video);
+    };
+
+    scenes.forEach((s, i) => {
+      s.video.addEventListener('ended', () => {
+        s.video.pause();
+        show((i + 1) % scenes.length);
+      });
+    });
+
+    const tick = () => {
+      const s = scenes[idx];
+      const t = s.video.currentTime;
+      if (!reduce.matches) {
+        const [, sc, fx, fy] = camAt(s.keys, t);
+        // how far the camera may pan: the Specs video always fills the stage;
+        // the phone may slide until its own edge, so a bit of bezel shows
+        let limX = (1 - 1 / sc) / 2, limY = limX;
+        if (s.name === 'specs') {
+          const kx = root.clientWidth / s.cam.offsetWidth, ky = stageEl.clientHeight / s.cam.offsetHeight;
+          limX = Math.max(0, (1 - kx / sc) / 2);
+          limY = Math.max(0, (1 - ky / sc) / 2);
+        }
+        const tx = Math.max(-limX, Math.min(limX, 0.5 - fx)) * 100;
+        const ty = Math.max(-limY, Math.min(limY, 0.5 - fy)) * 100;
+        s.cam.style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%)`;
+      } else {
+        s.cam.style.transform = '';
+      }
+      let label = s.steps[0][1];
+      for (const [at, name] of s.steps) if (t >= at) label = name;
+      if (stepEl.textContent !== label) stepEl.textContent = label;
+      raf = requestAnimationFrame(tick);
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        const v = scenes[idx].video;
+        if (visible) {
+          play(v);
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(tick);
+        } else {
+          v.pause();
+          cancelAnimationFrame(raf);
+        }
+      },
+      { threshold: 0.25 }
+    ).observe(root);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-showcase]').forEach(setup);
+</script>

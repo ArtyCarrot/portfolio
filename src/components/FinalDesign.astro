@@ -1,0 +1,396 @@
+---
+// Fit Loop case study, section 08 "Hi-fi and prototype" (Figma 842:703).
+// One screen at a time: screen on the left, title + one line on the right.
+// Orange numbers on each screen open a small design decision note next to them,
+// like the crayon notes on the homepage: one at a time, click again / outside / Esc closes.
+// On desktop (mouse), hovering a number peeks the note; clicking pins it.
+import { Image } from 'astro:assets';
+import snap from '../assets/fit-loop/screens/01-snap.png';
+import detected from '../assets/fit-loop/screens/02-detected.png';
+import catalogue from '../assets/fit-loop/screens/03-catalogue.png';
+import styling from '../assets/fit-loop/screens/04-styling.png';
+import scan from '../assets/fit-loop/screens/05-scan.png';
+import match from '../assets/fit-loop/screens/06-match.png';
+import decide from '../assets/fit-loop/screens/07-decide.png';
+import tryon from '../assets/fit-loop/screens/08-tryon.png';
+import ootd from '../assets/fit-loop/screens/09-ootd.png';
+import share from '../assets/fit-loop/screens/10-share.png';
+
+interface Props { eyebrow?: string }
+const { eyebrow = '08  Hi-fi and prototype' } = Astro.props;
+
+type Decision = { x: number; y: number; title?: string; body: string };
+type Screen = { key: string; img: ImageMetadata; kind: 'phone' | 'specs'; alt: string; title: string; text: string; decisions: Decision[] };
+
+// x / y = center of each number, in % of the screen image (from Figma)
+const screens: Screen[] = [
+  { key: 'snap', img: snap, kind: 'phone', alt: 'Snap screen: a camera view framing a blue t-shirt, with a big yellow shutter button.',
+    title: 'Snap', text: 'Sarah builds her closet by snapping what she already owns.',
+    decisions: [
+      { x: 7.9, y: 17, body: 'Uses a Snapchat-like snapping interface, so existing Snapchat users already know how it works.' },
+    ] },
+  { key: 'detected', img: detected, kind: 'phone', alt: 'Piece detected screen: a sheet with brand, size, and material filled in, and a yellow bar saying it pairs with 3 pieces in her closet.',
+    title: 'Piece detected', text: 'Fit Loop reads the piece and fills in the details for her.',
+    decisions: [
+      { x: 97.1, y: 66, title: 'Auto-filled, still editable', body: 'Brand, size, and material are filled in, but stay as fields she can fix.' },
+      { x: 3.9, y: 82, title: 'Value right away', body: '"Pairs with 3 pieces in your closet" shows why saving it matters.' },
+    ] },
+  { key: 'catalogue', img: catalogue, kind: 'phone', alt: 'Catalogue screen: category chips on top and a grid of saved clothing cards.',
+    title: 'Catalogue', text: 'Every saved piece lives here. This is the data Specs uses in the store.',
+    decisions: [
+      { x: 95, y: 24, title: 'Filter by category', body: 'Chips for tops, bottoms, outerwear, and shoes keep a big closet easy to scan.' },
+      { x: 47.1, y: 37, title: 'Size at a glance', body: 'Each card shows brand, size, and material.' },
+      { x: 23.9, y: 47.4, title: "What's new", body: 'A yellow NEW tag marks the piece she just snapped.' },
+    ] },
+  { key: 'styling', img: styling, kind: 'phone', alt: 'Styling screen: the Campus Core outfit, a striped top over denim shorts, with category icon tabs below.',
+    title: 'Styling', text: 'She mixes pieces from her closet into outfits like Campus Core.',
+    decisions: [
+      { x: 31.1, y: 73.6, title: 'Pick by category', body: 'Icon tabs switch between tops, bottoms, layers, and shoes.' },
+      { x: 76.1, y: 66.9, title: 'Try it on', body: 'The body button jumps straight to seeing the outfit on her.' },
+    ] },
+  { key: 'scan', img: scan, kind: 'specs', alt: 'Specs view in a store: a yellow box frames a grey t-shirt on a hanger, with a small Detecting label.',
+    title: 'Scan', text: 'Sarah looks at a top on the rack. Specs picks it up without her touching anything.',
+    decisions: [
+      { x: 44.1, y: 6.9, title: "Show it's working", body: 'A small "Detecting..." label so she knows Specs is on it.' },
+    ] },
+  { key: 'match', img: match, kind: 'specs', alt: 'Specs view: a yellow card with her size and material, similar pieces she owns, and outfits it pairs with.',
+    title: 'Match', text: 'Her closet shows up right next to the piece she is holding.',
+    decisions: [
+      { x: 67, y: 32.9, title: 'Size first', body: 'The yellow card leads with her size and the material.' },
+      { x: 67, y: 54.9, title: 'Duplicate check', body: 'Similar pieces she already owns, so she does not rebuy them.' },
+      { x: 13, y: 19.1, title: 'Hands-free', body: 'Voice hints like "Say Buy to save to closet" because her hands are full.' },
+      { x: 15.2, y: 76, title: 'See it on her in 3D', body: 'The 3D figure helps her picture the piece on herself before buying.' },
+    ] },
+  { key: 'decide', img: decide, kind: 'specs', alt: 'Specs view: her full closet as a grid on the left while she holds the piece in the middle.',
+    title: 'Decide', text: 'She opens her full closet to decide on the spot.',
+    decisions: [
+      { x: 32, y: 30.1, title: 'Closet on the side', body: 'The grid sits to the left so the piece in her hand stays in the middle.' },
+      { x: 64.1, y: 54.9, title: 'Voice to browse', body: 'Next, Back, and Exit work by voice, so she can browse hands-free.' },
+    ] },
+  { key: 'tryon', img: tryon, kind: 'phone', alt: 'Try on screen: the outfit with buttons to take a picture of herself or choose one from her gallery.',
+    title: 'Try on', text: 'She tries on her outfit using a real photo of herself.',
+    decisions: [] },
+  { key: 'ootd', img: ootd, kind: 'phone', alt: 'Outfit of the day screen: Sarah wearing the Campus Core outfit, a Synced to Snapchat pill, and Sync, Edit, and Share buttons.',
+    title: 'Outfit of the day', text: 'Her look, on her or on her Bitmoji, ready for Snapchat.',
+    decisions: [
+      { x: 75, y: 15, title: 'Synced status', body: 'A small pill confirms the outfit is synced to Snapchat.' },
+      { x: 67.9, y: 66.4, title: 'On me or Bitmoji', body: 'One toggle switches between her photo and her Bitmoji.' },
+    ] },
+  { key: 'share', img: share, kind: 'phone', alt: 'Share screen: a yellow card listing every piece in the outfit and a black Share to Snapchat button.',
+    title: 'Share', text: 'She shares the OOTD with friends on Snapchat.',
+    decisions: [
+      { x: 90, y: 30.1, title: 'Every piece listed', body: 'The card lists each piece so friends can see what she is wearing.' },
+      { x: 90, y: 74, title: 'One button', body: 'Share to Snapchat is the main call to action.' },
+    ] },
+];
+---
+<section class="fd" id="final-design" aria-labelledby="fd-eyebrow">
+  <header class="fd__intro">
+    <h2 class="fd__eyebrow" id="fd-eyebrow">{eyebrow}</h2>
+    <p class="fd__hint"><span class="fd__hint-star" aria-hidden="true"></span>Tap the orange stars to see why I designed it that way :)</p>
+  </header>
+
+  {screens.map((s) => (
+    <article class={`fd-row fd-row--${s.kind}`}>
+      <div class="fd-screen" data-fd-screen>
+        <Image
+          src={s.img}
+          alt={s.alt}
+          widths={s.kind === 'phone' ? [360, 560] : [640, 1219]}
+          sizes={s.kind === 'phone' ? '(max-width: 767px) 280px, 360px' : '(max-width: 767px) 100vw, 640px'}
+          format="webp"
+          quality={82}
+          loading="lazy"
+          class="fd-screen__img"
+        />
+        {s.decisions.map((d, i) => (
+          <>
+            <button
+              type="button"
+              class="fd-marker"
+              style={`left:${d.x}%;top:${d.y}%`}
+              aria-expanded="false"
+              aria-controls={`fd-${s.key}-${i + 1}`}
+              aria-label={`Design decision ${i + 1}${d.title ? `: ${d.title}` : ''}`}
+            ><span class="fd-marker__star" aria-hidden="true"></span></button>
+            <div class="fd-note" id={`fd-${s.key}-${i + 1}`} role="note" hidden>
+              {d.title && <p class="fd-note__title">{d.title}</p>}
+              <p class="fd-note__body">{d.body}</p>
+            </div>
+          </>
+        ))}
+      </div>
+      <div class="fd-copy">
+        <h3 class="fd-copy__title">{s.title}</h3>
+        <p class="fd-copy__text">{s.text}</p>
+      </div>
+    </article>
+  ))}
+</section>
+
+<script>
+  import { sfx } from '../scripts/sfx';
+
+  const GAP = 8;        // space between a number and its note
+  const OVERHANG = 20;  // a note may poke this far past the screen edge before it drops below instead
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  let open: HTMLButtonElement | null = null;
+  let pinned = false;
+
+  const noteOf = (m: HTMLButtonElement) => document.getElementById(m.getAttribute('aria-controls')!) as HTMLElement;
+
+  // Same placement as in Figma: beside the number (toward the middle of the screen),
+  // or below / above it when there isn't room on the side.
+  function place(m: HTMLButtonElement, note: HTMLElement) {
+    const screen = m.closest<HTMLElement>('[data-fd-screen]')!;
+    const W = screen.clientWidth, H = screen.clientHeight;
+    const r = m.offsetWidth / 2;
+    const mx = m.offsetLeft, my = m.offsetTop; // markers are centered on their left/top
+    note.style.left = '0px'; note.style.top = '0px';
+    const w = note.offsetWidth, h = note.offsetHeight;
+    let x = mx < W / 2 ? mx + r + GAP : mx - r - GAP - w;
+    let y = my - r - 6;
+    if (x < -OVERHANG || x + w > W + OVERHANG) {
+      // no room on the side: go below, or above if that fits better.
+      // On small screens it may hang past the image; it sits on top of the next content.
+      x = Math.min(Math.max(mx - w / 2, 0), Math.max(W - w, 0));
+      y = my + r + GAP;
+      const above = my - r - GAP - h;
+      if (y + h > H && above >= -8) y = above;
+    } else {
+      y = Math.min(Math.max(y, -8), H - h + 8);
+    }
+    note.style.left = `${Math.round(x)}px`;
+    note.style.top = `${Math.round(y)}px`;
+  }
+
+  function show(m: HTMLButtonElement, pin: boolean) {
+    if (open && open !== m) hide(false);
+    const note = noteOf(m);
+    if (open !== m) {
+      note.hidden = false;
+      note.classList.remove('is-on'); void note.offsetWidth; note.classList.add('is-on');
+      place(m, note);
+      m.setAttribute('aria-expanded', 'true');
+      m.closest('.fd-row')?.classList.add('has-open');
+      open = m;
+      if (pin) sfx.noteOpen();
+    } else if (pin && !pinned) {
+      sfx.noteOpen();
+    }
+    pinned = pinned || pin;
+  }
+
+  function hide(withSound: boolean) {
+    if (!open) return;
+    noteOf(open).hidden = true;
+    open.setAttribute('aria-expanded', 'false');
+    open.closest('.fd-row')?.classList.remove('has-open');
+    if (withSound && pinned) sfx.noteClose();
+    open = null;
+    pinned = false;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.fd-marker').forEach((m) => {
+    m.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (open === m && pinned) hide(true);   // same number again closes it
+      else show(m, true);
+    });
+    // desktop: hovering peeks the note, leaving closes it unless it was clicked
+    m.addEventListener('pointerenter', () => { if (canHover.matches && !pinned) show(m, false); });
+    m.addEventListener('pointerleave', () => { if (canHover.matches && !pinned && open === m) hide(false); });
+  });
+
+  // click anywhere else (but not inside the note, so the text can be selected)
+  document.addEventListener('click', (e) => {
+    if (!open) return;
+    if ((e.target as Element).closest?.('.fd-note')) return;
+    hide(true);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    const m = open;
+    hide(true);
+    m.focus();
+  });
+
+  window.addEventListener('resize', () => { if (open) place(open, noteOf(open)); });
+</script>
+
+<style>
+  .fd {
+    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,1.5 15.29,7.47 21.99,8.76 17.33,13.73 18.17,20.49 12,17.6 5.83,20.49 6.67,13.73 2.01,8.76 8.71,7.47' fill='black' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+  }
+
+  .fd__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: calc(var(--space-6) - var(--space-9)); /* hint sits 32px above the first screen, not 80 */
+  }
+  .fd__eyebrow {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: pre; /* keeps the double space after the number */
+    color: var(--color-text-muted);
+  }
+  /* the hint: a small soft yellow pill with a little star */
+  .fd__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-note);
+  }
+  .fd__hint-star {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    background: var(--color-accent-orange);
+    -webkit-mask: var(--star) center / contain no-repeat;
+    mask: var(--star) center / contain no-repeat;
+  }
+
+  /* ---------- one row = one screen ---------- */
+  .fd-row {
+    display: grid;
+    grid-template-columns: var(--fd-phone, 280px) 1fr;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .fd-row--specs { grid-template-columns: var(--fd-specs, 440px) 1fr; }
+
+  .fd-screen { position: relative; }
+  .fd-row.has-open { position: relative; z-index: 2; } /* an open note sits above the next row */
+  .fd-screen__img { display: block; width: 100%; height: auto; }
+  /* Figma: radius 36, shadow y 16 / blur 40 / 12% */
+  .fd-row--phone .fd-screen__img { border-radius: 36px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.12); }
+
+  .fd-copy { display: flex; flex-direction: column; gap: var(--space-4); }
+  .fd-copy__title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .fd-copy__text {
+    margin: 0;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 300;
+    color: var(--color-text-muted);
+  }
+
+  /* ---------- the orange numbers (little stars, like the logo star) ---------- */
+  .fd-marker {
+    position: absolute;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-inverse);
+    font: 600 13px/1 var(--font);
+    cursor: pointer;
+    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* a bigger invisible tap area for fingers */
+  .fd-marker::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+  .fd-marker__star,
+  .fd-marker__star::before {
+    position: absolute;
+    -webkit-mask: var(--star) center / contain no-repeat;
+    mask: var(--star) center / contain no-repeat;
+  }
+  /* white edge underneath so the star reads on any screenshot */
+  .fd-marker__star { inset: 0; background: var(--white); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.25)); }
+  .fd-marker__star::before { content: ""; inset: 2px; background: var(--color-accent-orange); transition: background-color 200ms ease-out; }
+
+  .fd-marker:hover,
+  .fd-marker:focus-visible { transform: translate(-50%, -50%) scale(1.15) rotate(15deg); }
+  .fd-marker:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; border-radius: 50%; }
+  .fd-marker[aria-expanded="true"] { z-index: 4; transform: translate(-50%, -50%) scale(1.15); } /* stays on top of its note */
+  .fd-marker[aria-expanded="true"] .fd-marker__star::before { background: var(--color-accent-orange-hover); }
+
+  /* a gentle twinkle on the first star so people notice they can tap */
+  .fd-row:not(.has-open) .fd-screen > .fd-marker:first-of-type .fd-marker__star {
+    animation: fd-twinkle 3.2s ease-in-out infinite;
+  }
+  @keyframes fd-twinkle {
+    0%, 70%, 100% { transform: scale(1) rotate(0deg); }
+    82% { transform: scale(1.08) rotate(8deg); }
+  }
+
+  /* ---------- the note (same card as the crayon notes) ---------- */
+  .fd-note {
+    position: absolute;
+    z-index: 3;
+    width: 240px;
+    max-width: calc(100vw - 2 * var(--page-margin));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-page);
+    border: 2px solid var(--color-accent-teal);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.10);
+    text-align: left;
+  }
+  .fd-note[hidden] { display: none; }
+  .fd-note.is-on { animation: fd-note-in 200ms ease-out; }
+  @keyframes fd-note-in { from { opacity: 0; transform: translateY(6px); } }
+  .fd-note p { margin: 0; }
+  .fd-note__title {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .fd-note__body {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 300;
+    color: var(--color-text-muted);
+  }
+
+  /* ---------- tablet + phone: stack, screen on top ---------- */
+  @media (max-width: 1023px) {
+    .fd-row--specs { grid-template-columns: 1fr; gap: var(--space-5); }
+    .fd-row--specs .fd-screen { max-width: 560px; }
+  }
+  @media (max-width: 767px) {
+    .fd { gap: var(--space-8); }
+    .fd__intro { margin-bottom: calc(var(--space-5) - var(--space-8)); }
+    .fd-row { grid-template-columns: 1fr; gap: var(--space-5); }
+    .fd-row--phone .fd-screen { width: 280px; max-width: 100%; justify-self: center; }
+    .fd-copy { gap: var(--space-2); }
+    .fd-copy__title { font-size: 24px; line-height: 32px; }
+    .fd-note { width: 220px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fd-marker { transition: none; }
+    .fd-marker:hover, .fd-marker:focus-visible, .fd-marker[aria-expanded="true"] { transform: translate(-50%, -50%); }
+    .fd-marker__star { animation: none !important; }
+    .fd-note.is-on { animation: none; }
+  }
+</style>

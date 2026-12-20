@@ -8,12 +8,14 @@ interface Props {
   description?: string;
   current?: 'work' | 'play' | 'about' | 'contact';
   compactHeader?: boolean; // thinner nav with the "carot" wordmark + phone menu (on by default)
+  noindex?: boolean; // drafts: keep out of search engines
 }
 const {
   title = "Nghi Tran | Product Designer",
   description = "Nghi (Carot) Tran, HCI student at UC San Diego. I design for people first, magic second :)",
   current,
   compactHeader = true,
+  noindex = false,
 } = Astro.props;
 ---
 <!doctype html>
@@ -23,6 +25,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {/* muted visitors see the right speaker icon from the first paint */}
     <script is:inline>try { if (localStorage.getItem('carot-sound') === 'off') document.documentElement.classList.add('sound-off'); } catch {}</script>

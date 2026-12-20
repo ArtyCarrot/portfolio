@@ -74,7 +74,7 @@ const links = [
 
   // A soft pop for every ordinary link and button. The wand, crayon, notes and name
   // make their own sounds, so they're left out here.
-  const OWN_SOUND = '.magic-i, .name-swap, [data-crayon-pickup], [data-crayon-exit], .crayon-spot, [data-note-close], [data-say-name], [data-wand-exit], [data-sound-toggle]';
+  const OWN_SOUND = '.magic-i, .name-swap, [data-crayon-pickup], [data-crayon-exit], .crayon-spot, [data-note-close], [data-say-name], [data-wand-exit], [data-sound-toggle], .fd-marker, .cs-dot';
   document.addEventListener('click', (e) => {
     const el = (e.target as Element).closest?.('a[href], button, [role="button"]');
     if (!el || el.closest(OWN_SOUND)) return;

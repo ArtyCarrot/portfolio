@@ -39,7 +39,7 @@ export const projects: Project[] = [
     title: 'Fit Loop- an AR closet',
     tags: ['Product Designer', 'AR& Mobile'],
     description: 'An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop.',
-    href: 'https://carotportfolio.notion.site/Fit-Loop-3f6215c3a890802e904fcec292b3ea78',
+    href: '/work/fit-loop',
     video: '/media/fit-loop.mp4',
     poster: fitLoopPoster,
     mediaAlt: 'Fit Loop demo: an AR closet panel floating next to a shirt in a clothing store.',

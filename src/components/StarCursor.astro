@@ -55,12 +55,16 @@
       const tagged = t.closest?.<HTMLElement>('[data-cursor]');
       const clicky = tagged || t.closest?.('a, button, [role="button"], label, summary');
       el.classList.toggle('is-hover', !!clicky && !t.closest('[inert]'));
-      const text = tagged && !tagged.closest('[inert]') ? tagged.dataset.cursor! : '';
+      // once a little note is open (star notes, chart dots), the pill steps aside so it never covers the note
+      const noteOpen = !!document.querySelector('.fd-note:not([hidden]), .cs-dot-note:not([hidden])');
+      const text = tagged && !tagged.closest('[inert]') && !noteOpen ? tagged.dataset.cursor! : '';
       if (text && label.textContent !== text) label.textContent = text; // keep the old text while it fades out
       label.classList.toggle('is-on', !!text);
     };
 
     window.addEventListener('pointermove', update, { passive: true });
+    // a click can open / close a note without the mouse moving: check again right after it
+    window.addEventListener('click', (e) => requestAnimationFrame(() => update(e as PointerEvent)), { passive: true });
     window.addEventListener('pointerdown', (e) => { update(e); el.classList.add('is-down'); }, { passive: true });
     window.addEventListener('pointerup', () => el.classList.remove('is-down'), { passive: true });
     // picking up the wand / crayon changes who's the cursor: check again right after a click
