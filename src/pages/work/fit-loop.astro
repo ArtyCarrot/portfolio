@@ -361,7 +361,7 @@ const next = {
 
       <!-- ---------- 08 Final design ---------- -->
       <div class="cs-sec">
-        <FinalDesign />
+        <FinalDesign links={links.filter((l) => l.label.endsWith('prototype'))} />
       </div>
 
       <!-- ---------- 09 Retention ---------- -->
@@ -841,14 +841,9 @@ const next = {
     background: rgb(255 132 46 / 0.12);
     cursor: pointer;
     transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease-out;
-    animation: cs-dot-pulse 2.6s ease-out infinite;
   }
-  .cs-dot:hover, .cs-dot[aria-expanded="true"] { transform: scale(1.15); background: var(--color-accent-orange); animation: none; }
+  .cs-dot:hover, .cs-dot[aria-expanded="true"] { transform: scale(1.15); background: var(--color-accent-orange); }
   .cs-dot:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 3px; }
-  @keyframes cs-dot-pulse {
-    0% { box-shadow: 0 0 0 0 rgb(255 132 46 / 0.35); }
-    70%, 100% { box-shadow: 0 0 0 10px rgb(255 132 46 / 0); }
-  }
   .cs-dot-note {
     position: absolute;
     z-index: 3;
@@ -876,7 +871,7 @@ const next = {
     .cs-dot { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
     .cs-dot-note, .cs-dot-note--left, .cs-dot-note--right { left: 50% !important; width: min(260px, 90%); transform: translate(-50%, 22px); }
   }
-  @media (prefers-reduced-motion: reduce) { .cs-dot, .cs-dot-note { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .cs-dot-note { animation: none; } }
 
   /* ---------- scroll reveal (only when JS is on and motion is ok) ---------- */
   :global(html.cs-reveal-on [data-reveal]) {
