@@ -165,7 +165,7 @@ import snap from '../assets/crayon/snap.png';
     };
 
     // Where each note opens (Figma "Note open" frames): below the hello text, left-aligned to the hero
-    // column, so the clicked word stays visible. ":)" opens to its right. Always 12px from what it's under.
+    // column, so the clicked word stays visible. ":)" and the name open to their right. Always 12px from what it's under.
     const placeNote = () => {
       if (!openSpot || note.hidden) return;
       if (window.matchMedia('(max-width: 767px)').matches) {
@@ -187,10 +187,15 @@ import snap from '../assets/crayon/snap.png';
       else if (key === 'magic') { y = hero.getBoundingClientRect().bottom + GAP - 8; }
       else if (key === 'snap') { x = spot.left - 14; y = underCreds; }
       else if (key === 'smile' && spot.right + 65 + w <= vw - GAP) { x = spot.right + 65; y = spot.top - 17; }
-      else { y = underCreds; } // name, ucsd (and ":)" when there's no room on the right)
+      else if (key === 'name') {
+        // right next to "Nghi!", lifted so the tagline below stays readable; no room there: just under the name
+        if (spot.right + 24 + w <= vw - GAP) { x = spot.right + 24; y = spot.bottom - h - 6; }
+        else { x = spot.left + spot.width / 2 - w / 2; y = spot.bottom + GAP; }
+      }
+      else { y = underCreds; } // ucsd (and ":)" when there's no room on the right)
 
       // stacked layouts: the hello is centered, so center the note under it too
-      if (key !== 'logo' && key !== 'smile' && window.matchMedia('(max-width: 1023px)').matches) x = col.left + col.width / 2 - w / 2;
+      if (key !== 'logo' && key !== 'smile' && key !== 'name' && window.matchMedia('(max-width: 1023px)').matches) x = col.left + col.width / 2 - w / 2;
       // no room below? open above instead
       if (y + h > vh - GAP && key !== 'logo') {
         const top = (key === 'smile' ? spot : col).top;
