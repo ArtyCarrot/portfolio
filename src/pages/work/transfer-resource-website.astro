@@ -1,0 +1,667 @@
+---
+// Transfer Resource Website case study. Figma: Case Study page,
+// "Case study / Transfer Resource Website (story structure)" (873:795).
+import { Image } from 'astro:assets';
+import '../../styles/case-study.css';
+import '../../styles/star-notes.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import lisa from '../../assets/transfer/lisa.png';
+import max from '../../assets/transfer/max.png';
+import ngoc from '../../assets/transfer/ngoc.png';
+import ia from '../../assets/transfer/ia.png';
+import lowfiHome from '../../assets/transfer/lowfi-home.png';
+import lowfiResource from '../../assets/transfer/lowfi-resource.png';
+import beforeTabs from '../../assets/transfer/before-tabs.png';
+import afterTabs from '../../assets/transfer/after-tabs.png';
+import beforeContact from '../../assets/transfer/before-contact.png';
+import afterContact from '../../assets/transfer/after-contact.png';
+import styleGuide from '../../assets/transfer/style-guide.png';
+import v1 from '../../assets/transfer/v1.png';
+import v2 from '../../assets/transfer/v2.png';
+import v3 from '../../assets/transfer/v3.png';
+import poster from '../../assets/posters/transfer-resource-website.jpg';
+import nextPoster from '../../assets/posters/fit-loop.jpg';
+
+const toc = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'problem', label: 'Problem' },
+  { id: 'research', label: 'Research' },
+  { id: 'personas', label: 'Personas' },
+  { id: 'info-architecture', label: 'Info architecture' },
+  { id: 'design', label: 'Design' },
+  { id: 'testing', label: 'Testing' },
+  { id: 'final-design', label: 'Final design' },
+  { id: 'iterations', label: 'Iterations' },
+  { id: 'reflection', label: 'Reflection' },
+];
+
+const FILE = 'YLFDB3bmSkfSVyoIJOTIoV/Tranfer-Community-Club-event-website--Copy-';
+const wireframes = `https://www.figma.com/design/${FILE}?node-id=2113-2977&t=5ADBIAKHKI3v3Ywz-1`;
+const prototype = `https://www.figma.com/proto/${FILE}?page-id=2113%3A2951&node-id=2113-2977&viewport=-986%2C-1285%2C1.68&t=5TvCCkrwlG3KqIRx-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2113%3A3112`;
+// the same prototype, playable inside the page
+const embed = `https://embed.figma.com/proto/${FILE}?page-id=2113%3A2951&node-id=2113-2977&starting-point-node-id=2113%3A3112&scaling=scale-down-width&content-scaling=fixed&footer=false&embed-host=portfolio`;
+
+const meta = [
+  { label: 'Role', value: 'UXUI Designer' },
+  { label: 'Timeline', value: 'Jan – Mar 2026' },
+  { label: 'Platform', value: 'Website' },
+  { label: 'Context', value: 'Transfer Community Club, CRC' },
+];
+
+const problems = [
+  { title: 'Hard to find', text: 'Students struggle to find the resources they need.' },
+  { title: 'Information overload', text: 'Too much information causes confusion.' },
+  { title: 'Unclear websites', text: 'School websites lack clear organization.' },
+  { title: 'Club resources hidden', text: 'Transfer Club resources are hard to access.' },
+];
+
+const quotes = [
+  '“I mostly rely on my friends because I don’t know where to search or where to start.”',
+  '“I worry about forgetting a step or losing track of where I am in the process.”',
+  '“A lot of online resources don’t include information for international students.”',
+];
+
+// affinity map: [note, who said it]
+const clusters: { title: string; notes: [string, string][] }[] = [
+  { title: 'Scattered info', notes: [
+    ['Too many resources everywhere, so friends are the go-to', 'Ellie'],
+    ['Has to use different platforms and websites to plan', 'Kyle'],
+    ['Checks the UC, CSU, CRC, and ASSIST sites', 'Fish'],
+    ['Trusts university websites, other sources don’t feel legit', 'Thi'],
+  ] },
+  { title: 'No real roadmap', notes: [
+    ['Doesn’t know where to start', 'Ellie'],
+    ['Started planning late, felt stressed and rushed', 'Fish'],
+    ['Worried about forgetting a step', 'Susie'],
+    ['A lot of paperwork to fill out soon', 'Thi'],
+  ] },
+  { title: 'Confusing requirements', notes: [
+    ['Hard to find the right articulated class', 'Ellie'],
+    ['Similar courses count from one school but not another', 'Kyle'],
+    ['Small details in applications are easy to miss', 'Fish'],
+    ['Not sure if credits will transfer', 'Thi'],
+  ] },
+  { title: 'Hidden support', notes: [
+    ['Not familiar with the school website', 'Ellie'],
+    ['The course exchange tool is hard to find', 'Kyle'],
+    ['Goes straight to counselors, barely uses the website', 'Susie'],
+    ['Hard to find clear guidance for international students', 'Thi'],
+  ] },
+];
+const wants: [string, string][] = [
+  ['All resources in one place, sorted by school type', 'Ellie'],
+  ['A roadmap first, then school types', 'Kyle'],
+  ['A custom roadmap and financial aid deadlines', 'Fish'],
+  ['Sorted by school type, with helpful links', 'Susie'],
+  ['An international tab for each school type', 'Thi'],
+];
+
+const stats = [
+  { n: '5 of 5', text: 'use ASSIST to check which classes transfer' },
+  { n: '4 of 5', text: 'found it hard to tell which classes would count' },
+  { n: '4 of 5', text: 'wanted resources sorted by school type' },
+];
+
+const pains = [
+  { title: 'Scattered info', text: 'Students jump between ASSIST, university sites, college sites, and Canvas pages.' },
+  { title: 'No real roadmap', text: 'Many aren’t sure when and what to do during the process.' },
+  { title: 'Confusing requirements', text: 'The same class can transfer from one college but not from another.' },
+  { title: 'Hidden support', text: 'The Transfer Center, counseling, and workshops are hard to find.' },
+];
+
+const personas = [
+  { name: 'Lisa', img: lisa, alt: 'Doodle of Lisa: round glasses, wavy hair, and a surprised open mouth.', title: 'The Overwhelmed Starter', text: ['Lisa, early planning. Needs a clear', 'step-by-step roadmap.'], line: 'Digital Media major, early transfer planning', details: [
+    { title: 'Goals', items: ['Understand how the transfer process works', 'Find the correct articulated classes', 'Transfer within 2-3 years without delaying graduation'] },
+    { title: 'Behaviors', items: ['Searches for transfer information independently', 'Occasionally asks friends who have transferred', 'Uses ASSIST to check articulation'] },
+    { title: 'Pain points', items: ['Doesn’t know where to start the transfer process', 'Difficulty finding articulated classes, especially for private universities', 'Information and resources are scattered across many websites', 'Not sure where to find help', 'Not familiar with navigating school websites'] },
+    { title: 'Needs', items: ['A clear step-by-step roadmap for transfer', 'Beginner-friendly explanations of transfer requirements', 'Resources and where to get help, all in one place'] },
+  ] },
+  { name: 'Max', img: max, alt: 'Doodle of Max: short dark hair, eyes closed, gritting their teeth.', title: 'The Achiever Planner', text: ['Max, applying now. Needs clearer', 'articulation and deadlines.'], line: 'Computer Science major, applying to universities', details: [
+    { title: 'Goals', items: ['Maximize chances of getting into competitive universities', 'Ensure courses articulate correctly', 'Stay organized with applications and deadlines'] },
+    { title: 'Behaviors', items: ['Uses ASSIST often to check all required classes', 'Cross-checks university websites and transfer resources', 'Attends workshops and consults advisors when needed'] },
+    { title: 'Pain points', items: ['Course articulation varies across colleges and universities', 'Important planning tools are difficult to discover', 'Relies on multiple platforms to gather and cross-check information'] },
+    { title: 'Needs', items: ['Easier articulation guidance and clearer transfer rules', 'Organized access to application resources and deadlines', 'A centralized website with all useful planning tools'] },
+  ] },
+  { name: 'Ngoc', img: ngoc, alt: 'Doodle of Ngoc: messy dark hair, glasses, and a small smile.', title: 'The International Student', text: ['Ngoc, early planning. Needs clear', 'international requirements.'], line: 'Biology major, early transfer planning, international student', details: [
+    { title: 'Goals', items: ['Transfer to a STEM-eligible program', 'Ensure courses will transfer successfully', 'Finish all international transfer requirements'] },
+    { title: 'Behaviors', items: ['Relies heavily on official university websites', 'Uses ASSIST to check articulation', 'Researches visa-related academic requirements'] },
+    { title: 'Pain points', items: ['A large amount of paperwork and administrative requirements', 'International transfer rules are difficult to find', 'Uncertainty about whether credits will transfer'] },
+    { title: 'Needs', items: ['Clear guidance for international applications and requirements', 'Reliable information about STEM-eligible majors', 'Clear directions on where to get help and support'] },
+  ] },
+];
+
+const iaPoints = [
+  { title: 'Roadmap first', text: 'Before application year, application period, and after.' },
+  { title: 'By school type', text: 'CSU, UC, and private, each with the same pattern.' },
+  { title: 'International pages', text: 'Every school type has its own international page.' },
+  { title: 'Get help + Join us', text: 'Named contacts, plus club membership right on the site.' },
+];
+
+// orange stars on the wireframes. x / y = center of the star, in % of the picture
+const wires = [
+  { key: 'home', img: lowfiHome, label: 'Low/mid-fi homepage', alt: 'Grey wireframe of the homepage: hero, roadmap, resources, events calendar, member form, and get help.', stars: [
+    { x: 43.5, y: 4.3, title: 'All-in-one homepage', body: 'An overview of every topic, with room to dive deeper.' },
+    { x: 86, y: 20.5, title: 'Printable checklists', body: 'Check off each step so no one loses track.' },
+    { x: 89, y: 51.5, title: 'Linked calendars', body: 'Event calendars future board members can update.' },
+  ] },
+  { key: 'resource', img: lowfiResource, label: 'Low/mid-fi resource page', alt: 'Grey wireframe of a resource page: California State Universities with a list of accordions.', stars: [
+    { x: 95, y: 33, title: 'Accordions', body: 'Keep information organized and prevent overload.' },
+    { x: 68.6, y: 39.4, title: 'Official sources', body: 'Specific requirements link straight to official pages.' },
+  ] },
+];
+
+const testing = [
+  { title: 'What worked', text: 'Navigation felt simple, and users liked the organization and layout.' },
+  { title: 'What to improve', text: 'Add tags to events, and redesign the social media placement for better cohesion.' },
+];
+const changes = [
+  { img: beforeTabs, label: 'Before', alt: 'Low-fi event section: three blank grey folder tabs.' },
+  { img: afterTabs, label: 'After', alt: 'Final event section: blue folder tabs named Meetings, Workshops, and Events.' },
+  { img: beforeContact, label: 'Before', alt: 'Low-fi Get help section in grey, with three blank squares next to Contact us.' },
+  { img: afterContact, label: 'After', alt: 'Final Get help section in blue, with Discord, Instagram, and email icons.' },
+];
+
+const flows = [
+  { src: 'roadmap', label: 'Roadmap', alt: 'Demo of the roadmap: opening each application period.' },
+  { src: 'resources', label: 'School resources', alt: 'Demo of the CSU resource page: opening each topic.' },
+];
+
+const versions = [
+  { title: 'Version 1', text: 'My first try in Figma. Low-fi only, hard to iterate.', img: v1, alt: 'Version 1: a grey low-fi homepage.' },
+  { title: 'Version 2', text: 'Jumped to hi-fi without research. Looked nice, but wasn’t user friendly and was full of filler content.', img: v2, alt: 'Version 2: a blue hi-fi homepage.' },
+  { title: 'Version 3 (current)', text: 'The current iteration. I went through the full UX process before jumping into design.', img: v3, alt: 'Version 3: the current homepage with a roadmap, resources, and events.' },
+];
+
+const learned = [
+  { title: 'Patience with iteration', text: 'Sometimes design needs to be redone, and that’s part of the process.' },
+  { title: 'Simple beats pretty', text: 'Usability matters just as much as aesthetics.' },
+  { title: 'Research guides design', text: 'Using research to make decisions instead of guessing.' },
+];
+---
+<BaseLayout
+  title="Transfer Resource Website | Nghi Tran"
+  description="A step-by-step transfer roadmap for community college students. A UX case study by Nghi (Carot) Tran."
+  current="work"
+>
+  <div class="cs" id="top">
+    <aside class="cs-nav is-mini" aria-label="Case study sections">
+      <a class="cs-nav__back" href="/#work">←&nbsp; Back to work</a>
+      <ol class="cs-nav__list">
+        {toc.map((t) => (
+          <li><a class="cs-nav__item" href={`#${t.id}`} data-toc={t.id}><span class="cs-nav__tick" aria-hidden="true"></span><span class="cs-nav__mark" aria-hidden="true"></span><span class="cs-nav__label">{t.label}</span></a></li>
+        ))}
+      </ol>
+      <div class="cs-nav__progress">
+        <span class="cs-nav__time">6 min read</span>
+        <span class="cs-nav__bar" aria-hidden="true"><span class="cs-nav__fill" data-progress></span></span>
+      </div>
+    </aside>
+
+    <article class="cs-main">
+      <!-- ---------- Overview ---------- -->
+      <section id="overview" class="cs-sec" aria-labelledby="cs-title">
+        <header class="cs-hero">
+          <h1 class="cs-hero__title" id="cs-title">Transfer Resource Website</h1>
+          <p class="cs-hero__tagline">A step-by-step <span class="hl">transfer roadmap</span> for community college students.</p>
+          <ul class="cs-tags" aria-label="Tags">
+            <li class="cs-tag">UI/UX</li>
+            <li class="cs-tag">Website</li>
+            <li class="cs-tag">User research</li>
+          </ul>
+        </header>
+
+        <div class="cs-heromedia">
+          <div class="tr-hero">
+            <video src="/media/transfer-resource-website.mp4" poster={poster.src} muted loop playsinline preload="metadata" aria-label="Demo of the Transfer Community Club website" data-autoplay></video>
+          </div>
+        </div>
+
+        <dl class="cs-meta">
+          {meta.map((m) => (
+            <div class="cs-meta__item"><dt>{m.label}</dt><dd>{m.value}</dd></div>
+          ))}
+        </dl>
+
+        <p class="cs-lead">Community college transfer students struggle to find reliable resources because information is scattered across many websites. As a past president of the Transfer Club, I designed a centralized platform that turns it into a clear step-by-step roadmap.</p>
+
+        <ul class="cs-links">
+          <li><a href={wireframes} target="_blank" rel="noopener">Figma wireframes <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href={prototype} target="_blank" rel="noopener">Prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li class="tr-soon">Final website coming soon</li>
+        </ul>
+      </section>
+
+      <!-- ---------- 01 Problem ---------- -->
+      <section id="problem" class="cs-sec" aria-labelledby="h-problem">
+        <header class="cs-head">
+          <p class="cs-eyebrow">01&nbsp; Problem</p>
+          <h2 class="cs-h" id="h-problem">Transfer info is scattered across too many websites.</h2>
+        </header>
+        <p class="cs-lead">Students preparing to transfer feel overwhelmed and unsure about next steps, since information is spread out and poorly organized.</p>
+        <div class="cs-points">
+          {problems.map((p) => <div class="cs-point"><h3>{p.title}</h3><p>{p.text}</p></div>)}
+        </div>
+      </section>
+
+      <!-- ---------- 02 Research ---------- -->
+      <section id="research" class="cs-sec" aria-labelledby="h-research">
+        <header class="cs-head">
+          <p class="cs-eyebrow">02&nbsp; Research</p>
+          <h2 class="cs-h" id="h-research">Students don’t know where to start.</h2>
+        </header>
+        <p class="cs-lead">As Transfer Club President, I’d already mentored students through transferring. To go deeper, I interviewed 5 students with different backgrounds at my college: 3 who had already applied, and 2 getting ready to transfer next year.</p>
+        <div class="cs-grid3">
+          {quotes.map((q) => (
+            <figure class="cs-card cs-quote">
+              <span class="cs-quote__mark" aria-hidden="true">“</span>
+              <blockquote>{q}</blockquote>
+            </figure>
+          ))}
+        </div>
+
+        <div class="cs-point"><h3>Interview synthesis</h3><p>I asked where they look for info, what gets confusing, and what their ideal transfer website would have.</p></div>
+        <div class="cs-card tr-map">
+          <div class="tr-map__clusters">
+            {clusters.map((c) => (
+              <div class="tr-cluster">
+                <h4>{c.title}</h4>
+                <ul>{c.notes.map(([text, who]) => <li class="tr-note"><span>{text}</span><span class="tr-note__who">{who}</span></li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <div class="tr-cluster">
+            <h4>What they wanted</h4>
+            <ul class="tr-map__wants">{wants.map(([text, who]) => <li class="tr-note"><span>{text}</span><span class="tr-note__who">{who}</span></li>)}</ul>
+          </div>
+        </div>
+
+        <div class="cs-grid3">
+          {stats.map((s) => (
+            <div class="cs-card cs-stat"><p class="cs-stat__n">{s.n}</p><p class="cs-stat__text">{s.text}</p></div>
+          ))}
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub">Key pain points</h3>
+          <div class="cs-points">
+            {pains.map((p) => <div class="cs-point"><h4>{p.title}</h4><p>{p.text}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 03 Personas: click one to read more, one open at a time ---------- -->
+      <section id="personas" class="cs-sec" aria-labelledby="h-personas">
+        <header class="cs-head">
+          <p class="cs-eyebrow">03&nbsp; Personas</p>
+          <h2 class="cs-h" id="h-personas">3 people with different backgrounds and needs</h2>
+        </header>
+        <div class="tr-personas">
+          {personas.map((p, i) => (
+            <>
+              <div class="tr-persona" style={`--col:${i + 1}`}>
+                <div class="tr-persona__who">
+                  <div class="tr-persona__head"><Image src={p.img} alt={p.alt} widths={[265, 530]} sizes="(max-width: 767px) 200px, 265px" format="webp" loading="lazy" class="tr-persona__img" /></div>
+                  <div class="cs-point"><h3>{p.title}</h3><p>{p.text[0]} <br />{p.text[1]}</p></div>
+                </div>
+                <button type="button" class="tr-persona__more" aria-expanded="false" aria-controls={`persona-${p.name}`} data-persona>
+                  <span data-more>Read more ↓</span><span class="sr-only"> about {p.name}</span>
+                </button>
+              </div>
+              <div class="cs-card tr-panel" id={`persona-${p.name}`} hidden>
+                <div class="tr-panel__who"><h4>{p.name}</h4><p>{p.line}</p></div>
+                <div class="tr-panel__grid">
+                  {p.details.map((d) => <div><h5>{d.title}</h5><ul>{d.items.map((x) => <li>{x}</li>)}</ul></div>)}
+                </div>
+              </div>
+            </>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 04 Info architecture ---------- -->
+      <section id="info-architecture" class="cs-sec" aria-labelledby="h-ia">
+        <header class="cs-head">
+          <p class="cs-eyebrow">04&nbsp; Info architecture</p>
+          <h2 class="cs-h" id="h-ia">Organized around the transfer journey.</h2>
+        </header>
+        <div class="tr-ia">
+          <figure class="tr-fig">
+            <button type="button" class="tr-zoomin" aria-haspopup="dialog" aria-label="See the site map bigger" data-cursor="See it bigger" data-zoom-open>
+              <Image src={ia} alt="Site map of the Transfer Club website: Home, Student Roadmap, Resources by school type, Events, Join us, and Get help." widths={[504, 1155]} sizes="(max-width: 767px) 100vw, 504px" format="webp" loading="lazy" class="cs-img" />
+            </button>
+            <figcaption class="hint-touch">Tap to see it bigger</figcaption>
+          </figure>
+          <div class="cs-picks">
+            {iaPoints.map((p) => <div class="cs-point"><h3>{p.title}</h3><p>{p.text}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 05 Design ---------- -->
+      <section id="design" class="cs-sec" aria-labelledby="h-design">
+        <header class="cs-head">
+          <p class="cs-eyebrow">05&nbsp; Design</p>
+          <h2 class="cs-h" id="h-design">Low/Mid-fi wireframe</h2>
+        </header>
+        <p class="fd__hint"><span class="fd__hint-star" aria-hidden="true"></span><span><span class="hint-mouse">Hover over</span><span class="hint-touch">Tap</span> the orange stars to see why I designed it that way</span></p>
+        <div class="cs-grid2 tr-mid tr-top">
+          {wires.map((w) => (
+            <figure class="tr-fig">
+              <div class="fd-screen tr-wire" data-fd-screen>
+                <Image src={w.img} alt={w.alt} widths={[480, 960]} sizes="(max-width: 767px) 100vw, 480px" format="webp" loading="lazy" class="cs-img" />
+                {w.stars.map((d, i) => (
+                  <>
+                    <button type="button" class="fd-marker" style={`left:${d.x}%;top:${d.y}%`} aria-expanded="false" aria-controls={`wire-${w.key}-${i + 1}`} aria-label={`Design decision: ${d.title}`}><span class="fd-marker__star" aria-hidden="true"></span></button>
+                    <div class="fd-note" id={`wire-${w.key}-${i + 1}`} role="note" hidden>
+                      <p class="fd-note__title">{d.title}</p>
+                      <p class="fd-note__body">{d.body}</p>
+                    </div>
+                  </>
+                ))}
+              </div>
+              <figcaption>{w.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 06 Usability testing ---------- -->
+      <section id="testing" class="cs-sec" aria-labelledby="h-testing">
+        <header class="cs-head">
+          <p class="cs-eyebrow">06&nbsp; Usability testing</p>
+          <h2 class="cs-h" id="h-testing">Users found it simple and easy to follow.</h2>
+        </header>
+        <div class="cs-points">
+          {testing.map((p) => <div class="cs-point"><h3>{p.title}</h3><p>{p.text}</p></div>)}
+        </div>
+        <div class="cs-grid2 tr-changes">
+          {changes.map((c) => (
+            <figure class="tr-fig">
+              <Image src={c.img} alt={c.alt} widths={[Math.min(512, c.img.width), Math.min(1024, c.img.width)]} sizes="(max-width: 767px) 100vw, 512px" format="webp" loading="lazy" class="cs-img" />
+              <figcaption class:list={[{ 'is-after': c.label === 'After' }]}>{c.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 07 Final design ---------- -->
+      <section id="final-design" class="cs-sec" aria-labelledby="h-final">
+        <header class="cs-head">
+          <p class="cs-eyebrow">07&nbsp; Final design</p>
+          <h2 class="cs-h" id="h-final">A clear, friendly place to start transferring.</h2>
+          <a class="tr-protolink" href={prototype} target="_blank" rel="noopener">Prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </header>
+        <figure class="tr-fig tr-system">
+          <Image src={styleGuide} alt="Style guide: Rubik type in three weights, blue, light blue, and yellow on cream or blue, the TCC logo, and two button styles." widths={[436, 660]} sizes="436px" format="webp" loading="lazy" class="cs-img" />
+          <figcaption>Design system</figcaption>
+        </figure>
+
+        <!-- The real Figma prototype. Computers get it playable right here;
+             phones and tablets get the picture, which opens the prototype. -->
+        <figure class="tr-fig">
+          <div class="tr-proto" data-proto data-src={embed}>
+            <a class="tr-proto__poster" href={prototype} target="_blank" rel="noopener" aria-label="Open the prototype (opens in a new tab)">
+              <Image src={poster} alt="" widths={[800, 1104]} sizes="(max-width: 1023px) 100vw, 1040px" format="webp" loading="lazy" />
+            </a>
+          </div>
+          <figcaption data-proto-caption>Tap to open the prototype</figcaption>
+        </figure>
+
+        <div class="cs-grid2">
+          {flows.map((f) => (
+            <figure class="tr-fig">
+              <video class="cs-img tr-flow" src={`/media/transfer/${f.src}.mp4`} poster={`/media/transfer/${f.src}-poster.jpg`} width="1040" height="564" muted loop playsinline preload="none" aria-label={f.alt} data-autoplay></video>
+              <figcaption>{f.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 08 Iteration journey ---------- -->
+      <section id="iterations" class="cs-sec" aria-labelledby="h-iterations">
+        <header class="cs-head">
+          <p class="cs-eyebrow">08&nbsp; Iteration journey</p>
+          <h2 class="cs-h" id="h-iterations">I redid this project 3 times</h2>
+        </header>
+        <p class="cs-lead">This was my first project where I did everything myself. Each version of this project taught me something new about the UX process.</p>
+        <div class="cs-grid3 tr-mid tr-versions">
+          {versions.map((v) => (
+            <div class="tr-version">
+              <div class="cs-point"><h3>{v.title}</h3><p>{v.text}</p></div>
+              <Image src={v.img} alt={v.alt} widths={[293, 586]} sizes="(max-width: 767px) 100vw, 293px" format="webp" loading="lazy" class="cs-img" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 09 Reflection ---------- -->
+      <section id="reflection" class="cs-sec" aria-labelledby="h-reflection">
+        <header class="cs-head">
+          <p class="cs-eyebrow">09&nbsp; Reflection</p>
+          <h2 class="cs-h" id="h-reflection">What I learned</h2>
+        </header>
+        <div class="cs-points">
+          {learned.map((p) => <div class="cs-point"><h3>{p.title}</h3><p>{p.text}</p></div>)}
+        </div>
+        <div class="cs-improve">
+          <h3 class="cs-sub">Next time</h3>
+          <ul><li>More web-standard components, surveys, and rougher low-fi.</li></ul>
+        </div>
+      </section>
+
+      <!-- ---------- Next project ---------- -->
+      <nav class="cs-next" aria-label="Next project">
+        <p class="cs-sub">Next project</p>
+        <a class="cs-next__card" href="/work/fit-loop" data-cursor="View project">
+          <span class="cs-next__media tr-next">
+            <video src="/media/fit-loop.mp4" poster={nextPoster.src} muted loop playsinline preload="none" aria-hidden="true" data-next-video></video>
+          </span>
+          <span class="cs-next__title">Fit Loop <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="cs-next__top" href="#top">↑&nbsp; Back to top</a>
+      </nav>
+    </article>
+  </div>
+
+  <!-- the site map, big: click it, click outside, the X, or Esc closes it -->
+  <div class="tr-zoom" role="dialog" aria-modal="true" aria-label="Site map, bigger" tabindex="-1" data-zoom hidden>
+    <Image src={ia} alt="Site map of the Transfer Club website: Home, Student Roadmap, Resources by school type, Events, Join us, and Get help." format="webp" quality={90} loading="lazy" class="tr-zoom__img" />
+    <button type="button" class="tr-zoom__close" aria-label="Close" data-note-close>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/case-study';
+  import '../../scripts/star-notes';
+  import { sfx } from '../../scripts/sfx';
+
+  // personas: one open at a time
+  const more = [...document.querySelectorAll<HTMLButtonElement>('[data-persona]')];
+  const setOpen = (btn: HTMLButtonElement, on: boolean) => {
+    btn.setAttribute('aria-expanded', String(on));
+    btn.querySelector('[data-more]')!.textContent = on ? 'Show less ↑' : 'Read more ↓';
+    document.getElementById(btn.getAttribute('aria-controls')!)!.hidden = !on;
+  };
+  more.forEach((btn) => btn.addEventListener('click', () => {
+    const on = btn.getAttribute('aria-expanded') !== 'true';
+    more.forEach((b) => setOpen(b, b === btn && on));
+  }));
+
+  // site map: click to see it big in the middle of the screen
+  const zoom = document.querySelector<HTMLElement>('[data-zoom]');
+  const zoomBtn = document.querySelector<HTMLButtonElement>('[data-zoom-open]');
+  if (zoom && zoomBtn) {
+    const root = document.documentElement;
+    document.body.append(zoom); // outside <main>, so everything behind it can be switched off
+    const behind = [...document.body.children].filter((el) => el !== zoom && !/^(SCRIPT|STYLE)$/.test(el.tagName) && !el.matches('.star-cursor, .star-cursor__label')) as HTMLElement[];
+    const showZoom = (on: boolean) => {
+      const bar = window.innerWidth - root.clientWidth; // keep the page from jumping when the scrollbar goes
+      root.style.overflow = on ? 'hidden' : '';
+      document.body.style.paddingRight = on && bar ? `${bar}px` : '';
+      behind.forEach((el) => { el.inert = on; });
+      zoom.hidden = !on;
+      if (on) { zoom.scrollTo(0, 0); zoom.focus({ preventScroll: true }); }
+      else zoomBtn.focus({ preventScroll: true });
+    };
+    zoomBtn.addEventListener('click', () => showZoom(true));
+    zoom.addEventListener('click', () => { sfx.noteClose(); showZoom(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !zoom.hidden) { sfx.noteClose(); showZoom(false); }
+    });
+  }
+
+  // demo clips play only while they're on screen
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clips = document.querySelectorAll<HTMLVideoElement>('[data-autoplay]');
+  if (calm) clips.forEach((v) => { v.controls = true; });
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.25 });
+    clips.forEach((v) => io.observe(v));
+  }
+
+  // playable prototype, computers only
+  const box = document.querySelector<HTMLElement>('[data-proto]');
+  if (box && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)').matches) {
+    document.querySelector('[data-proto-caption]')!.textContent = 'Click around, it’s the real prototype :)';
+    const frame = document.createElement('iframe');
+    frame.title = 'Playable prototype of the Transfer Resource Website';
+    frame.allow = 'fullscreen';
+    // Figma flashes white, then is see-through until it has drawn. So the picture of the
+    // first screen stays underneath, and the prototype fades in after the white part.
+    let shown = 0;
+    frame.addEventListener('load', () => {
+      clearTimeout(shown);
+      shown = window.setTimeout(() => box.classList.add('is-live'), 2500);
+    });
+    // starts loading well before you reach it
+    const load = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      load.disconnect();
+      frame.src = box.dataset.src!;
+      box.append(frame);
+    }, { rootMargin: '1600px 0px' });
+    load.observe(box);
+
+    // Scrolling the page past the prototype shouldn't get stuck inside it: it only takes over
+    // once the mouse really moves on it, and lets go as soon as the page scrolls or the mouse leaves.
+    let lastScroll = 0;
+    const star = document.querySelector('[data-star-cursor]');
+    const letGo = () => box.classList.remove('is-active');
+    window.addEventListener('scroll', () => { lastScroll = performance.now(); letGo(); }, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      if (!box.contains(e.target as Node) || !box.classList.contains('is-live')) { letGo(); return; }
+      if (!(e.movementX || e.movementY) || performance.now() - lastScroll < 150) return;
+      box.classList.add('is-active');
+      requestAnimationFrame(() => star?.classList.remove('is-on')); // the prototype shows its own cursor
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  /* hero: just the video, same width as the Fit Loop one */
+  .tr-hero { aspect-ratio: 1104 / 656; overflow: hidden; }
+  .tr-hero video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); } /* hides the thin dark edge in the recording */
+  .tr-soon { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-muted); }
+
+  /* tall images look better a bit narrower than the full column */
+  .tr-mid { width: min(880px, 100%); margin-inline: auto; gap: var(--space-5); }
+  .tr-top, .tr-versions { align-items: start; }
+  .tr-fig { display: flex; flex-direction: column; gap: var(--space-4); }
+  .tr-fig figcaption { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--color-text-muted); }
+  .tr-fig figcaption.is-after { font-weight: 600; color: var(--color-text-primary); }
+
+  /* affinity map */
+  .tr-map { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-5); }
+  .tr-map__clusters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
+  .tr-cluster { display: flex; flex-direction: column; gap: var(--space-3); }
+  .tr-cluster h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .tr-cluster ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .tr-cluster .tr-map__wants { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tr-note { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: 4px; background: var(--color-bg-highlight); font-size: 14px; line-height: 20px; }
+  .tr-note__who { color: var(--color-text-note); }
+
+  /* personas: three cards, the open one's details run full width under the row */
+  .tr-personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .tr-persona { container-type: inline-size; position: relative; grid-row: 1; grid-column: var(--col); display: flex; flex-direction: column; gap: var(--space-4); }
+  /* this box is only as wide as its text, so the head sits centered over the words, not the column */
+  .tr-persona__who { display: flex; flex-direction: column; gap: var(--space-4); width: fit-content; }
+  .tr-persona__head { width: 0; min-width: 100%; display: flex; justify-content: center; }
+  .tr-persona__img { flex: none; width: 80cqi; max-width: none; height: auto; aspect-ratio: 251 / 212; object-fit: contain; }
+  .tr-persona__more { align-self: flex-start; margin-top: auto; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-link); cursor: pointer; }
+  .tr-persona__more::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); } /* the whole card is clickable */
+  .tr-persona:hover .tr-persona__more { text-decoration: underline; text-underline-offset: 3px; }
+  .tr-persona__more:focus-visible { outline: none; }
+  .tr-persona__more:focus-visible::after { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 4px; }
+  .tr-panel { grid-row: 2; grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); animation: tr-open 250ms ease-out; }
+  .tr-panel[hidden] { display: none; }
+  @keyframes tr-open { from { opacity: 0; transform: translateY(-8px); } }
+  .tr-panel__who { display: flex; flex-direction: column; gap: var(--space-1); }
+  .tr-panel h4 { font-size: 20px; line-height: 28px; font-weight: 600; }
+  .tr-panel :is(p, li) { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--color-text-muted); }
+  .tr-panel__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+  .tr-panel h5 { margin: 0 0 var(--space-2); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .tr-panel ul { padding-left: 1.4em; }
+
+  .tr-ia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-6); }
+  .tr-ia .cs-picks { gap: var(--space-6); }
+  .tr-zoomin { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .tr-zoom { position: fixed; inset: 0; z-index: 100; overflow: auto; overscroll-behavior: contain; padding: var(--space-7); background: color-mix(in srgb, var(--color-bg-inverse) 70%, transparent); cursor: zoom-out; outline: none; animation: tr-zoom-fade 200ms ease-out; }
+  .tr-zoom[hidden] { display: none; }
+  .tr-zoom__img { display: block; width: min(1155px, 100%); max-width: none; height: auto; margin: auto; background: var(--color-bg-page); animation: tr-zoom-in 250ms ease-out; }
+  .tr-zoom__close { position: fixed; top: var(--space-4); right: var(--space-5); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-bg-page); color: var(--color-text-primary); cursor: pointer; }
+  @keyframes tr-zoom-fade { from { opacity: 0; } }
+  @keyframes tr-zoom-in { from { transform: scale(0.94); } }
+  .tr-changes { gap: var(--space-6) var(--space-5); align-items: end; }
+
+  /* final design */
+  .tr-protolink { align-self: flex-start; margin-top: var(--space-1); padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border-default); border-radius: 8px; background: var(--color-bg-surface); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-link); text-decoration: none; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+  .tr-protolink:hover { border-color: var(--color-accent-teal); background: var(--color-bg-page); }
+  .tr-protolink:focus-visible { outline: 2px solid var(--color-text-link); outline-offset: 2px; }
+  .tr-system { width: min(436px, 100%); margin-inline: auto; }
+  .tr-proto { position: relative; aspect-ratio: 16 / 9; background: var(--color-bg-placeholder); overflow: hidden; }
+  .tr-proto__poster, .tr-proto__poster img { display: block; width: 100%; height: 100%; }
+  .tr-proto__poster img { object-fit: cover; transform: scale(1.02); }
+  .tr-proto__poster:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: -4px; }
+  .tr-proto :global(iframe) { position: absolute; inset: 0; width: 100%; height: calc(100% + 3px); /* tucks away the thin line Figma leaves at the bottom */ border: 0; opacity: 0; pointer-events: none; transition: opacity 400ms ease-out; }
+  .tr-proto.is-live :global(iframe) { opacity: 1; }
+  .tr-proto.is-live .tr-proto__poster { clip-path: inset(2px); } /* no thin edge around the prototype */
+  .tr-proto.is-active :global(iframe) { pointer-events: auto; }
+  .tr-flow { height: auto; aspect-ratio: 1040 / 564; }
+
+  .tr-top, .tr-versions { width: 100%; gap: var(--space-9); }
+  .tr-version { display: flex; flex-direction: column; gap: var(--space-4); }
+  .tr-version .cs-point h3 { font-size: 20px; line-height: 28px; font-weight: 700; } /* Sub title 2 */
+  .tr-version .cs-img { width: 100%; height: auto; }
+  .tr-next { overflow: hidden; }
+  .tr-next video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  @media (min-width: 768px) {
+    /* text above lines up, so all three pictures start at the same height */
+    .tr-versions { grid-template-rows: auto auto; }
+    .tr-version { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  }
+  @media (max-width: 1023px) {
+    .tr-map__clusters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tr-cluster .tr-map__wants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tr-top, .tr-versions { gap: var(--space-7); }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .tr-persona__who br { display: none; } /* columns are too narrow for the set line break */
+  }
+  @media (max-width: 767px) {
+    .tr-map { padding: var(--space-4); }
+    .tr-map__clusters, .tr-cluster .tr-map__wants, .tr-personas, .tr-panel__grid, .tr-ia { grid-template-columns: minmax(0, 1fr); }
+    .tr-personas { gap: var(--space-6); }
+    .tr-persona, .tr-panel { grid-row: auto; grid-column: auto; }
+    .tr-persona__img { width: 200px; }
+    .tr-panel { padding: var(--space-5); }
+    .tr-zoom { padding: var(--space-9) var(--space-4) var(--space-4); }
+    .tr-zoom__img { width: 900px; } /* bigger than the phone, so you can drag around and read it */
+  }
+  @media (prefers-reduced-motion: reduce) { .tr-panel, .tr-zoom, .tr-zoom__img { animation: none; } }
+</style>

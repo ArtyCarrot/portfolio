@@ -1,0 +1,120 @@
+/* Orange stars + their little notes. Shared by the case studies. */
+:root {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,1.5 15.29,7.47 21.99,8.76 17.33,13.73 18.17,20.49 12,17.6 5.83,20.49 6.67,13.73 2.01,8.76 8.71,7.47' fill='black' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* the hint: a small soft yellow pill with a little star */
+.fd__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-note);
+}
+.fd__hint-star {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--color-accent-orange);
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
+}
+
+.fd-screen { position: relative; }
+.fd-row.has-open, .fd-screen.has-open { position: relative; z-index: 2; } /* an open note sits above the next row */
+
+/* ---------- the orange numbers (little stars, like the logo star) ---------- */
+.fd-marker {
+  position: absolute;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-inverse);
+  font: 600 13px/1 var(--font);
+  cursor: pointer;
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* a bigger invisible tap area for fingers */
+.fd-marker::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.fd-marker__star,
+.fd-marker__star::before {
+  position: absolute;
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
+}
+/* white edge underneath so the star reads on any screenshot */
+.fd-marker__star { inset: 0; background: var(--white); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.25)); }
+.fd-marker__star::before { content: ""; inset: 2px; background: var(--color-accent-orange); transition: background-color 200ms ease-out; }
+
+.fd-marker:hover,
+.fd-marker:focus-visible { transform: translate(-50%, -50%) scale(1.15) rotate(15deg); }
+.fd-marker:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; border-radius: 50%; }
+.fd-marker[aria-expanded="true"] { z-index: 4; transform: translate(-50%, -50%) scale(1.15); } /* stays on top of its note */
+.fd-marker[aria-expanded="true"] .fd-marker__star::before { background: var(--color-accent-orange-hover); }
+
+/* a gentle twinkle on the first star so people notice they can tap */
+.fd-row:not(.has-open) .fd-screen > .fd-marker:first-of-type .fd-marker__star,
+.tr-wire:not(.has-open) > .fd-marker:first-of-type .fd-marker__star {
+  animation: fd-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes fd-twinkle {
+  0%, 70%, 100% { transform: scale(1) rotate(0deg); }
+  82% { transform: scale(1.08) rotate(8deg); }
+}
+
+/* ---------- the note (same card as the crayon notes) ---------- */
+.fd-note {
+  position: absolute;
+  z-index: 3;
+  width: 240px;
+  max-width: calc(100vw - 2 * var(--page-margin));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-page);
+  border: 2px solid var(--color-accent-teal);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.10);
+  text-align: left;
+}
+.fd-note[hidden] { display: none; }
+.fd-note.is-on { animation: fd-note-in 200ms ease-out; }
+@keyframes fd-note-in { from { opacity: 0; transform: translateY(6px); } }
+.fd-note p { margin: 0; }
+.fd-note__title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.fd-note__body {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767px) { .fd-note { width: 220px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-marker { transition: none; }
+  .fd-marker:hover, .fd-marker:focus-visible, .fd-marker[aria-expanded="true"] { transform: translate(-50%, -50%); }
+  .fd-marker__star { animation: none !important; }
+  .fd-note.is-on { animation: none; }
+}
+
+/* hints: with a mouse you hover, on phones and tablets you tap */
+.hint-touch { display: none; }
+@media not ((hover: hover) and (pointer: fine)) {
+  .hint-mouse { display: none; }
+  .hint-touch { display: revert; }
+}

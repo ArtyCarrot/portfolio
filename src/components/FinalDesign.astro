@@ -5,6 +5,7 @@
 // like the crayon notes on the homepage: one at a time, click again / outside / Esc closes.
 // On desktop (mouse), hovering a number peeks the note; clicking pins it.
 import { Image } from 'astro:assets';
+import '../styles/star-notes.css';
 import snap from '../assets/fit-loop/screens/01-snap.png';
 import detected from '../assets/fit-loop/screens/02-detected.png';
 import catalogue from '../assets/fit-loop/screens/03-catalogue.png';
@@ -94,7 +95,7 @@ const screens: Screen[] = [
         ))}
       </ul>
     )}
-    <p class="fd__hint"><span class="fd__hint-star" aria-hidden="true"></span>Tap the orange stars to see why I designed it that way :)</p>
+    <p class="fd__hint"><span class="fd__hint-star" aria-hidden="true"></span><span><span class="hint-mouse">Hover over</span><span class="hint-touch">Tap</span> the orange stars to see why I designed it that way</span></p>
   </header>
 
   {screens.map((s) => (
@@ -136,95 +137,7 @@ const screens: Screen[] = [
 </section>
 
 <script>
-  import { sfx } from '../scripts/sfx';
-
-  const GAP = 8;        // space between a number and its note
-  const OVERHANG = 20;  // a note may poke this far past the screen edge before it drops below instead
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-  let open: HTMLButtonElement | null = null;
-  let pinned = false;
-
-  const noteOf = (m: HTMLButtonElement) => document.getElementById(m.getAttribute('aria-controls')!) as HTMLElement;
-
-  // Same placement as in Figma: beside the number (toward the middle of the screen),
-  // or below / above it when there isn't room on the side.
-  function place(m: HTMLButtonElement, note: HTMLElement) {
-    const screen = m.closest<HTMLElement>('[data-fd-screen]')!;
-    const W = screen.clientWidth, H = screen.clientHeight;
-    const r = m.offsetWidth / 2;
-    const mx = m.offsetLeft, my = m.offsetTop; // markers are centered on their left/top
-    note.style.left = '0px'; note.style.top = '0px';
-    const w = note.offsetWidth, h = note.offsetHeight;
-    let x = mx < W / 2 ? mx + r + GAP : mx - r - GAP - w;
-    let y = my - r - 6;
-    if (x < -OVERHANG || x + w > W + OVERHANG) {
-      // no room on the side: go below, or above if that fits better.
-      // On small screens it may hang past the image; it sits on top of the next content.
-      x = Math.min(Math.max(mx - w / 2, 0), Math.max(W - w, 0));
-      y = my + r + GAP;
-      const above = my - r - GAP - h;
-      if (y + h > H && above >= -8) y = above;
-    } else {
-      y = Math.min(Math.max(y, -8), H - h + 8);
-    }
-    note.style.left = `${Math.round(x)}px`;
-    note.style.top = `${Math.round(y)}px`;
-  }
-
-  function show(m: HTMLButtonElement, pin: boolean) {
-    if (open && open !== m) hide(false);
-    const note = noteOf(m);
-    if (open !== m) {
-      note.hidden = false;
-      note.classList.remove('is-on'); void note.offsetWidth; note.classList.add('is-on');
-      place(m, note);
-      m.setAttribute('aria-expanded', 'true');
-      m.closest('.fd-row')?.classList.add('has-open');
-      open = m;
-      if (pin) sfx.noteOpen();
-    } else if (pin && !pinned) {
-      sfx.noteOpen();
-    }
-    pinned = pinned || pin;
-  }
-
-  function hide(withSound: boolean) {
-    if (!open) return;
-    noteOf(open).hidden = true;
-    open.setAttribute('aria-expanded', 'false');
-    open.closest('.fd-row')?.classList.remove('has-open');
-    if (withSound && pinned) sfx.noteClose();
-    open = null;
-    pinned = false;
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('.fd-marker').forEach((m) => {
-    m.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (open === m && pinned) hide(true);   // same number again closes it
-      else show(m, true);
-    });
-    // desktop: hovering peeks the note, leaving closes it unless it was clicked
-    m.addEventListener('pointerenter', () => { if (canHover.matches && !pinned) show(m, false); });
-    m.addEventListener('pointerleave', () => { if (canHover.matches && !pinned && open === m) hide(false); });
-  });
-
-  // click anywhere else (but not inside the note, so the text can be selected)
-  document.addEventListener('click', (e) => {
-    if (!open) return;
-    if ((e.target as Element).closest?.('.fd-note')) return;
-    hide(true);
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !open) return;
-    const m = open;
-    hide(true);
-    m.focus();
-  });
-
-  window.addEventListener('resize', () => { if (open) place(open, noteOf(open)); });
+  import '../scripts/star-notes';
 </script>
 
 <style>
@@ -249,7 +162,6 @@ const screens: Screen[] = [
   .fd__links a:focus-visible { outline: 2px solid var(--color-text-link); outline-offset: 2px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fd {
-    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,1.5 15.29,7.47 21.99,8.76 17.33,13.73 18.17,20.49 12,17.6 5.83,20.49 6.67,13.73 2.01,8.76 8.71,7.47' fill='black' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
     display: flex;
     flex-direction: column;
     gap: var(--space-9);
@@ -272,25 +184,6 @@ const screens: Screen[] = [
     white-space: pre; /* keeps the double space after the number */
     color: var(--color-text-muted);
   }
-  /* the hint: a small soft yellow pill with a little star */
-  .fd__hint {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-text-note);
-  }
-  .fd__hint-star {
-    flex: none;
-    width: 13px;
-    height: 13px;
-    background: var(--color-accent-orange);
-    -webkit-mask: var(--star) center / contain no-repeat;
-    mask: var(--star) center / contain no-repeat;
-  }
-
   /* ---------- one row = one screen ---------- */
   .fd-row {
     display: grid;
@@ -302,8 +195,6 @@ const screens: Screen[] = [
   }
   .fd-row--specs { grid-template-columns: var(--fd-specs, 440px) minmax(0, 320px); }
 
-  .fd-screen { position: relative; }
-  .fd-row.has-open { position: relative; z-index: 2; } /* an open note sits above the next row */
   .fd-screen__img { display: block; width: 100%; height: auto; }
   /* Figma: radius 36, shadow y 16 / blur 40 / 12% */
   .fd-row--phone .fd-screen__img { border-radius: 36px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.12); }
@@ -324,83 +215,6 @@ const screens: Screen[] = [
     color: var(--color-text-muted);
   }
 
-  /* ---------- the orange numbers (little stars, like the logo star) ---------- */
-  .fd-marker {
-    position: absolute;
-    z-index: 2;
-    width: 28px;
-    height: 28px;
-    transform: translate(-50%, -50%);
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text-inverse);
-    font: 600 13px/1 var(--font);
-    cursor: pointer;
-    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  /* a bigger invisible tap area for fingers */
-  .fd-marker::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
-  .fd-marker__star,
-  .fd-marker__star::before {
-    position: absolute;
-    -webkit-mask: var(--star) center / contain no-repeat;
-    mask: var(--star) center / contain no-repeat;
-  }
-  /* white edge underneath so the star reads on any screenshot */
-  .fd-marker__star { inset: 0; background: var(--white); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.25)); }
-  .fd-marker__star::before { content: ""; inset: 2px; background: var(--color-accent-orange); transition: background-color 200ms ease-out; }
-
-  .fd-marker:hover,
-  .fd-marker:focus-visible { transform: translate(-50%, -50%) scale(1.15) rotate(15deg); }
-  .fd-marker:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 2px; border-radius: 50%; }
-  .fd-marker[aria-expanded="true"] { z-index: 4; transform: translate(-50%, -50%) scale(1.15); } /* stays on top of its note */
-  .fd-marker[aria-expanded="true"] .fd-marker__star::before { background: var(--color-accent-orange-hover); }
-
-  /* a gentle twinkle on the first star so people notice they can tap */
-  .fd-row:not(.has-open) .fd-screen > .fd-marker:first-of-type .fd-marker__star {
-    animation: fd-twinkle 3.2s ease-in-out infinite;
-  }
-  @keyframes fd-twinkle {
-    0%, 70%, 100% { transform: scale(1) rotate(0deg); }
-    82% { transform: scale(1.08) rotate(8deg); }
-  }
-
-  /* ---------- the note (same card as the crayon notes) ---------- */
-  .fd-note {
-    position: absolute;
-    z-index: 3;
-    width: 240px;
-    max-width: calc(100vw - 2 * var(--page-margin));
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-bg-page);
-    border: 2px solid var(--color-accent-teal);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.10);
-    text-align: left;
-  }
-  .fd-note[hidden] { display: none; }
-  .fd-note.is-on { animation: fd-note-in 200ms ease-out; }
-  @keyframes fd-note-in { from { opacity: 0; transform: translateY(6px); } }
-  .fd-note p { margin: 0; }
-  .fd-note__title {
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-  .fd-note__body {
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 300;
-    color: var(--color-text-muted);
-  }
-
   /* ---------- tablet + phone: stack, screen on top ---------- */
   @media (max-width: 1023px) {
     .fd-row--specs { grid-template-columns: minmax(0, 560px); gap: var(--space-5); }
@@ -412,13 +226,5 @@ const screens: Screen[] = [
     .fd-row--phone .fd-screen { width: 280px; max-width: 100%; justify-self: center; }
     .fd-copy { gap: var(--space-2); }
     .fd-copy__title { font-size: 24px; line-height: 32px; }
-    .fd-note { width: 220px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .fd-marker { transition: none; }
-    .fd-marker:hover, .fd-marker:focus-visible, .fd-marker[aria-expanded="true"] { transform: translate(-50%, -50%); }
-    .fd-marker__star { animation: none !important; }
-    .fd-note.is-on { animation: none; }
   }
 </style>

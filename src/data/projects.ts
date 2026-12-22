@@ -50,7 +50,7 @@ export const projects: Project[] = [
     title: 'Transfer Resource Website',
     tags: ['UXUI', 'Website redesign'],
     description: 'A website that helps Cosumnes River College students in the Transfer Club find the information they need to transfer.',
-    href: 'https://carotportfolio.notion.site/Transfer-Resource-Website-e56215c3a89082a0b8a081f84507c76c',
+    href: '/work/transfer-resource-website',
     video: '/media/transfer-resource-website.mp4',
     poster: transferPoster,
     mediaAlt: 'Transfer Community Club website: homepage with a graduation cap illustration.',
