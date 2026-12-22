@@ -1,0 +1,35 @@
+---
+// Draft: the Fit Loop motion preview on its own, before the case study page exists.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MotionShowcase from '../../components/MotionShowcase.astro';
+---
+<BaseLayout title="Fit Loop preview (draft)" noindex>
+  <section class="lab">
+    <p class="lab__eyebrow">Draft</p>
+    <h1 class="lab__title">Fit Loop motion preview</h1>
+    <MotionShowcase />
+  </section>
+</BaseLayout>
+
+<style>
+  .lab {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-9) var(--page-margin) var(--space-10);
+  }
+  .lab__eyebrow {
+    margin: 0 0 var(--space-2);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .lab__title {
+    margin: 0 0 var(--space-7);
+    font-size: 34px;
+    line-height: 42px;
+    font-weight: 700;
+  }
+</style>
