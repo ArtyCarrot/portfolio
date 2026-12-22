@@ -1,0 +1,148 @@
+---
+// Fit Loop case study: the two real Figma prototypes, playable inside the page (phone + Specs).
+// Click to play, because this Figma file is heavy (up to ~25s the first time). Only one runs at a
+// time: loading both together makes Figma get stuck. Phones and tablets get a link to Figma instead.
+import { Image } from 'astro:assets';
+import phoneStart from '../assets/fit-loop/prototype/phone-start.png';
+import specsStart from '../assets/fit-loop/screens/05-scan.png';
+
+interface Props { phoneHref: string; specsHref: string }
+const { phoneHref, specsHref } = Astro.props;
+
+const embed = (node: string) =>
+  `https://embed.figma.com/proto/prHnQ08ZVnH14j1Nf56MmS/Untitled?page-id=54%3A211&node-id=${node.replace(':', '-')}&starting-point-node-id=${encodeURIComponent(node)}&scaling=scale-down-width&content-scaling=fixed&device-frame=false&hide-ui=1&footer=false&embed-host=portfolio`;
+
+const protos = [
+  { key: 'phone', name: 'Phone prototype', img: phoneStart, href: phoneHref, src: embed('58:5056'), widths: [280, 560], sizes: '280px' },
+  { key: 'specs', name: 'Specs prototype', img: specsStart, href: specsHref, src: embed('283:68'), widths: [704, 1219], sizes: '(max-width: 1023px) 100vw, 704px' },
+];
+---
+<div class="pp">
+  {protos.map((p) => (
+    <figure class={`pp-item pp-item--${p.key}`}>
+      <div class="pp-box" data-pp data-src={p.src} data-name={p.name}>
+        <a class="pp-poster" href={p.href} target="_blank" rel="noopener" aria-label={`Open the ${p.name} in Figma (opens in a new tab)`}>
+          <Image src={p.img} alt="" widths={p.widths} sizes={p.sizes} format="webp" quality={82} loading="lazy" />
+          <span class="pp-pill" data-pp-pill>Open in Figma ↗</span>
+        </a>
+      </div>
+      <figcaption>{p.name}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  const boxes = [...document.querySelectorAll<HTMLElement>('[data-pp]')];
+  if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)').matches) {
+    const PLAY = '▶ Play';
+    const star = document.querySelector('[data-star-cursor]');
+    const starLabel = document.querySelector('[data-star-label]');
+    const link = (box: HTMLElement) => box.querySelector<HTMLAnchorElement>('.pp-poster')!;
+    const pill = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-pp-pill]')!;
+    const timers = new Map<HTMLElement, number>();
+
+    // back to the picture
+    const stop = (box: HTMLElement) => {
+      clearTimeout(timers.get(box));
+      box.querySelector('iframe')?.remove();
+      box.classList.remove('is-loading', 'is-live', 'is-active');
+      pill(box).textContent = PLAY;
+      link(box).removeAttribute('tabindex');
+    };
+
+    const play = (box: HTMLElement) => {
+      boxes.forEach(stop);
+      box.classList.add('is-loading');
+      pill(box).textContent = 'Loading, hang tight…';
+      link(box).tabIndex = -1;
+      const frame = document.createElement('iframe');
+      frame.title = `Playable ${box.dataset.name}`;
+      frame.allow = 'fullscreen';
+      // Figma flashes white, then is see-through until it has drawn. The picture and the
+      // "Loading" pill sit underneath, so they stay visible until the prototype covers them.
+      frame.addEventListener('load', () => {
+        clearTimeout(timers.get(box));
+        timers.set(box, window.setTimeout(() => {
+          box.classList.add('is-live');
+          if (box.contains(document.activeElement)) frame.focus({ preventScroll: true });
+        }, 3000));
+      });
+      frame.src = box.dataset.src!;
+      box.append(frame);
+    };
+
+    boxes.forEach((box) => {
+      const a = link(box);
+      pill(box).textContent = PLAY;
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-label', `Play the ${box.dataset.name}`);
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still opens Figma in a new tab
+        e.preventDefault();
+        if (!box.classList.contains('is-loading')) play(box);
+      });
+      a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
+    });
+
+    // Scrolling past a prototype shouldn't get stuck inside it: it only takes over once the
+    // mouse really moves on it, and lets go when the page scrolls or the mouse leaves.
+    let lastScroll = 0;
+    const letGo = () => boxes.forEach((b) => b.classList.remove('is-active'));
+    window.addEventListener('scroll', () => { lastScroll = performance.now(); letGo(); }, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      const box = boxes.find((b) => b.contains(e.target as Node));
+      if (!box?.classList.contains('is-live')) { letGo(); return; }
+      if (!(e.movementX || e.movementY) || performance.now() - lastScroll < 150) return;
+      box.classList.add('is-active');
+      requestAnimationFrame(() => { star?.classList.remove('is-on'); starLabel?.classList.remove('is-on'); }); // the prototype shows its own cursor
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .pp {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 704px);
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+    margin: var(--space-4) 0 var(--space-8);
+  }
+  .pp-item { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+  .pp-item figcaption { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--color-text-muted); text-align: center; }
+
+  .pp-box { position: relative; overflow: hidden; background: var(--color-bg-placeholder); }
+  .pp-item--phone .pp-box { aspect-ratio: 402 / 874; border-radius: 39px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.12); }
+  .pp-item--specs .pp-box { aspect-ratio: 1219 / 681; }
+
+  .pp-poster { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
+  .pp-poster :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pp-poster:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: -4px; border-radius: inherit; }
+  .pp-item--phone .pp-poster { border-radius: 39px; }
+  .pp-pill {
+    position: relative;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 200ms ease-out;
+  }
+  .pp-poster:hover .pp-pill, .pp-poster:focus-visible .pp-pill { transform: scale(1.06); }
+  .pp-box.is-loading .pp-pill { transform: none; }
+
+  .pp-box :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(1.01); /* tucks away the thin dark edge Figma leaves */ border: 0; opacity: 0; pointer-events: none; }
+  .pp-box.is-live :global(iframe) { opacity: 1; }
+  .pp-box.is-active :global(iframe) { pointer-events: auto; }
+
+  @media (max-width: 1439px) and (min-width: 1024px) { .pp { gap: var(--space-7); } }
+  @media (max-width: 1023px) {
+    .pp { grid-template-columns: minmax(0, 704px); gap: var(--space-7); }
+    .pp-item--phone .pp-box { width: 280px; max-width: 100%; align-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pp-pill { transition: none; } }
+</style>

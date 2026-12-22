@@ -15,10 +15,10 @@ const more = projects.filter((p) => !p.featured);
   <div class="home container">
     <section class="intro" aria-labelledby="hero-heading">
       <div class="intro-inner">
-        <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I design for people first, magic second :)">
+        <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I listen, then build, with a little magic :)">
           <span class="line">Hi, I'm <span class="crayon-spot name-swap" data-note="name" data-mark="underline" data-teaser="Say my name" data-normal-button data-cursor="Click me" role="button" tabindex="0" aria-pressed="false">Nghi!</span></span>
-          <span class="line">I design for <span class="hl-orange">people first,</span></span>
-          <span class="line hl-yellow"><span class="crayon-spot" data-note="magic" data-mark="underline" data-teaser="What's magical">mag<span class="magic-i" data-cursor="Pick up the wand"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> second <span class="crayon-spot" data-note="smile" data-teaser="Why kaomoji?" data-mark="circle">:)</span></span>
+          <span class="line">I listen, then build,</span>
+          <span class="line">with a little <span class="crayon-spot" data-note="magic" data-mark="underline" data-teaser="What's magical">mag<span class="magic-i" data-cursor="Pick up the wand"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> <span class="crayon-spot" data-note="smile" data-teaser="Why kaomoji?" data-mark="circle">:)</span></span>
         </h1>
         <ul class="credentials">
           <li>Product Designer</li>
@@ -352,10 +352,15 @@ const more = projects.filter((p) => !p.featured);
     margin: 0;
   }
   .hero .line { display: block; }
-  /* Figma "Home — Desktop CHOOSEN FINAL": line 1 black, lines 2 and 3 all one dark orange
+  /* Figma "Home — Desktop CHOOSEN FINAL": line 1 black, every line after it one dark orange
      (#F16C00, 3.05:1, passes for big text) */
   .hero .line + .line { color: var(--color-accent-orange-text); }
-  .hl-orange { white-space: nowrap; }
+  /* phones: the tagline flows as one sentence instead of fixed lines */
+  @media (max-width: 767px) {
+    .hero { text-wrap: balance; }
+    .hero .line + .line { display: inline; }
+    .hero .line + .line + .line::before { content: ' '; } /* the space between the joined lines */
+  }
 
   /* Hand-drawn "i" from Figma (stroke + little star). It's the wand: click to pick it up. */
   .magic-i {

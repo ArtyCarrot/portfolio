@@ -6,6 +6,7 @@ import '../../styles/case-study.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MotionShowcase from '../../components/MotionShowcase.astro';
 import FinalDesign from '../../components/FinalDesign.astro';
+import PlayPrototype from '../../components/PlayPrototype.astro';
 import sarah from '../../assets/fit-loop/sarah.png';
 import quadrant from '../../assets/fit-loop/quadrant-base.png';
 import quadrantFit from '../../assets/fit-loop/quadrant-fitloop.png';
@@ -362,7 +363,12 @@ const next = {
 
       <!-- ---------- 08 Final design ---------- -->
       <div class="cs-sec">
-        <FinalDesign links={links.filter((l) => l.label.endsWith('prototype'))} />
+        <FinalDesign>
+          <PlayPrototype
+            phoneHref={links.find((l) => l.label === 'Phone prototype')!.href}
+            specsHref={links.find((l) => l.label === 'Specs prototype')!.href}
+          />
+        </FinalDesign>
       </div>
 
       <!-- ---------- 09 Retention ---------- -->

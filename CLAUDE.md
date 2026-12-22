@@ -22,7 +22,7 @@ You are helping Nghi (goes by Carot), a product designer, build her portfolio we
 - **Who:** Nghi Tran (Carot). Cognitive Science (Design & Interaction) / HCI student at UC San Diego. Product designer who loves people, art, AR, and a little magic.
 - **Goal:** a clean, fast portfolio that recruiters can skim in seconds, with a few small moments of magic.
 - **Vibe:** sunshine and positive energy, clean white pages, hand-drawn touches (carrot logo, little stars), orange highlights on key words.
-- **Core message:** "I design for people first, magic second :)"
+- **Core message:** "I listen, then build, with a little magic :)"
 
 ---
 
@@ -193,7 +193,7 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 ### Home (`/`), Figma `706:252` (live)
 - **40 / 60 split.** Left = hello column (headline, credentials, character + note), centered vertically in the screen and sticky while the cards scroll. Right = featured cards. At 1440+: cards 680px, 120px gap. 1024–1439: 2fr / 3fr, 56px gap. Under 1024: everything stacks and is centered.
-- Headline: "Hi, I'm Nghi!" (black) / "I design for people first," / "magic second :)". **Lines 2 and 3 are all `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
+- Headline: "Hi, I'm Nghi!" (black) / "I listen, then build," / "with a little magic :)" (on phones it flows as one sentence). Figma still shows the older line. **Everything after line 1 is `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
 - **The wand:** click the "i" to hold it as your cursor; letters near its star float, letters it touches drift free; any click (or Esc) puts it back and everything returns home. On phones: tap the "i", drag anywhere to move it (the page doesn't scroll and taps don't open links while holding), and a round X at the bottom puts it back. Keep this working.
 - Credentials (`--color-text-faint`, grey star between): `Product Designer ★ HCI @UCSD ★ Prev AR @ Snap` (role first so recruiters see it right away; the crayon marks stay on UCSD and Snap).
 - Character + hint: Figma "Home / Normal" (`772:878`) → `hello-illustration.svg` (414×301) + the crayon as its own button (`crayon.svg`, Figma `773:1008`). Hint "Grab the crayon to learn more about me :)" is real text above the arrow.

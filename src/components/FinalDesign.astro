@@ -17,8 +17,8 @@ import tryon from '../assets/fit-loop/screens/08-tryon.png';
 import ootd from '../assets/fit-loop/screens/09-ootd.png';
 import share from '../assets/fit-loop/screens/10-share.png';
 
-interface Props { eyebrow?: string; links?: { label: string; href: string }[] }
-const { eyebrow = '08  Hi-fi and prototype', links = [] } = Astro.props;
+interface Props { eyebrow?: string }
+const { eyebrow = '08  Hi-fi and prototype' } = Astro.props;
 
 type Decision = { x: number; y: number; title?: string; body: string };
 type Screen = { key: string; img: ImageMetadata; kind: 'phone' | 'specs'; alt: string; title: string; text: string; decisions: Decision[] };
@@ -88,13 +88,7 @@ const screens: Screen[] = [
 <section class="fd" id="final-design" aria-labelledby="fd-eyebrow">
   <header class="fd__intro">
     <h2 class="fd__eyebrow" id="fd-eyebrow">{eyebrow}</h2>
-    {links.length > 0 && (
-      <ul class="fd__links">
-        {links.map((l) => (
-          <li><a href={l.href} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
-        ))}
-      </ul>
-    )}
+    <slot />
     <p class="fd__hint"><span class="fd__hint-star" aria-hidden="true"></span><span><span class="hint-mouse">Hover over</span><span class="hint-touch">Tap</span> the orange stars to see why I designed it that way</span></p>
   </header>
 
@@ -141,26 +135,6 @@ const screens: Screen[] = [
 </script>
 
 <style>
-  /* the two prototypes, boxed, between the heading and the hint */
-  .fd__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .fd__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-border-default);
-    border-radius: 8px;
-    background: var(--color-bg-surface);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-    color: var(--color-text-link);
-    text-decoration: none;
-    transition: border-color 150ms ease-out, background-color 150ms ease-out;
-  }
-  .fd__links a:hover { border-color: var(--color-accent-teal); background: var(--color-bg-page); }
-  .fd__links a:focus-visible { outline: 2px solid var(--color-text-link); outline-offset: 2px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fd {
     display: flex;
     flex-direction: column;
