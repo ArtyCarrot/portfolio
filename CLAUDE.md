@@ -23,7 +23,7 @@ You are helping Nghi (goes by Carot), a product designer, build her portfolio we
 - **Who:** Nghi Tran (Carot). Cognitive Science (Design & Interaction) / HCI student at UC San Diego. Product designer who loves people, art, AR, and a little magic.
 - **Goal:** a clean, fast portfolio that recruiters can skim in seconds, with a few small moments of magic.
 - **Vibe:** sunshine and positive energy, clean white pages, hand-drawn touches (carrot logo, little stars), orange highlights on key words.
-- **Core message:** "I tinker with tech and learn from people to bring magic to products :)"
+- **Core message:** "I tinker with tech, learn from people, and bring magic to life :)"
 
 ---
 
@@ -194,7 +194,7 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 ### Home (`/`), Figma `706:252` (live)
 - **Hello in the middle, projects around it** (built in code, not in Figma yet; Figma still shows the older 40 / 60 split). 900px and up: the intro (headline, credentials, character + hint) is centered, with 2 projects floating on each side (Fit Loop top left, A Wish from Home top right, Transfer bottom left, Camera bottom right), all visible on the first screen. On scroll the intro fades and the cards glide into a 2-column grid of all projects. Under 900: intro, then a stacked list of all projects. `prefers-reduced-motion`: no floating, intro beside a still 2-column grid. Float positions are `SPOTS` in `index.astro`.
-- Headline: "Hi, I'm Nghi!" (black) / "I tinker with tech and" / "learn from people to" / "bring magic to products :)" (on phones it flows as one sentence). Figma still says "play" instead of "tinker". **Everything after line 1 is `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
+- Headline: "Hi, I'm Nghi!" (black) / "I tinker with tech," / "learn from people, and" / "bring magic to life :)" (on phones it flows as one sentence). Figma still shows an older line. **Everything after line 1 is `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
 - **The wand:** click the "i" to hold it as your cursor; letters near its star float, letters it touches drift free; any click (or Esc) puts it back and everything returns home. On phones: tap the "i", drag anywhere to move it (the page doesn't scroll and taps don't open links while holding), and a round X at the bottom puts it back. Keep this working.
 - Credentials (`--color-text-faint`, grey star between): `Product Designer ★ HCI @UCSD ★ Prev AR @ Snap` (role first so recruiters see it right away; the crayon marks stay on UCSD and Snap).
 - Character + hint: Figma "Home / Normal" (`772:878`) → `hello-illustration.svg` (414×301) + the crayon as its own button (`crayon.svg`, Figma `773:1008`). Hint "Grab the crayon to learn more about me :)" is real text above the arrow.
