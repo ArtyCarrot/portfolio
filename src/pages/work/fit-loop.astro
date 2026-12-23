@@ -113,7 +113,7 @@ const learned = [
 
 const improve = [
   'Interview more people and add a survey to get a wider range of data',
-  'Build an interactive prototype and run usability testing on the scan and match flow',
+  'Run usability testing on the scan and match flow',
   'Test the Specs experience in a real store setting to see how it holds up in the moment',
   'Explore privacy more, like how scanning works in busy spaces without capturing other shoppers',
   "Design the unhappy paths: when Specs can't detect a piece, the closet is still empty, or there's no size info for a brand",
@@ -132,7 +132,7 @@ const next = {
   <div class="cs" id="top">
     <!-- ---------- side nav ---------- -->
     <aside class="cs-nav is-mini" aria-label="Case study sections">
-      <a class="cs-nav__back" href="/#work">←&nbsp; Back to work</a>
+      <a class="cs-nav__back" href="/#work">Back to work</a>
       <ol class="cs-nav__list">
         {toc.map((t) => (
           <li><a class="cs-nav__item" href={`#${t.id}`} data-toc={t.id}><span class="cs-nav__tick" aria-hidden="true"></span><span class="cs-nav__mark" aria-hidden="true"></span><span class="cs-nav__label">{t.label}</span></a></li>
@@ -171,7 +171,7 @@ const next = {
 
         <ul class="cs-links">
           {links.map((l) => (
-            <li><a href={l.href} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href={l.href} target="_blank" rel="noopener">{l.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
           ))}
         </ul>
 
@@ -417,7 +417,7 @@ const next = {
           </span>
           <span class="cs-next__title">{next.title}</span>
         </a>
-        <a class="cs-next__top" href="#top">↑&nbsp; Back to top</a>
+        <a class="cs-next__top" href="#top">Back to top</a>
       </nav>
     </article>
   </div>

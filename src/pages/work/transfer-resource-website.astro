@@ -185,7 +185,7 @@ const learned = [
 >
   <div class="cs" id="top">
     <aside class="cs-nav is-mini" aria-label="Case study sections">
-      <a class="cs-nav__back" href="/#work">←&nbsp; Back to work</a>
+      <a class="cs-nav__back" href="/#work">Back to work</a>
       <ol class="cs-nav__list">
         {toc.map((t) => (
           <li><a class="cs-nav__item" href={`#${t.id}`} data-toc={t.id}><span class="cs-nav__tick" aria-hidden="true"></span><span class="cs-nav__mark" aria-hidden="true"></span><span class="cs-nav__label">{t.label}</span></a></li>
@@ -225,8 +225,8 @@ const learned = [
         <p class="cs-lead">Community college transfer students struggle to find reliable resources because information is scattered across many websites. As a past president of the Transfer Club, I designed a centralized platform that turns it into a clear step-by-step roadmap.</p>
 
         <ul class="cs-links">
-          <li><a href={wireframes} target="_blank" rel="noopener">Figma wireframes <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
-          <li><a href={prototype} target="_blank" rel="noopener">Prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href={wireframes} target="_blank" rel="noopener">Figma wireframes<span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href={prototype} target="_blank" rel="noopener">Prototype<span class="sr-only"> (opens in a new tab)</span></a></li>
           <li class="tr-soon">Final website coming soon</li>
         </ul>
       </section>
@@ -304,7 +304,7 @@ const learned = [
                   <div class="cs-point"><h3>{p.title}</h3><p>{p.text[0]} <br />{p.text[1]}</p></div>
                 </div>
                 <button type="button" class="tr-persona__more" aria-expanded="false" aria-controls={`persona-${p.name}`} data-persona>
-                  <span data-more>Read more ↓</span><span class="sr-only"> about {p.name}</span>
+                  <span data-more>Read more</span><span class="sr-only"> about {p.name}</span>
                 </button>
               </div>
               <div class="cs-card tr-panel" id={`persona-${p.name}`} hidden>
@@ -389,7 +389,7 @@ const learned = [
         <header class="cs-head">
           <p class="cs-eyebrow">07&nbsp; Final design</p>
           <h2 class="cs-h" id="h-final">A clear, friendly place to start transferring.</h2>
-          <a class="tr-protolink" href={prototype} target="_blank" rel="noopener">Prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          <a class="tr-protolink" href={prototype} target="_blank" rel="noopener">Prototype<span class="sr-only"> (opens in a new tab)</span></a>
         </header>
         <figure class="tr-fig tr-system">
           <Image src={styleGuide} alt="Style guide: Rubik type in three weights, blue, light blue, and yellow on cream or blue, the TCC logo, and two button styles." widths={[436, 660]} sizes="436px" format="webp" loading="lazy" class="cs-img" />
@@ -456,9 +456,9 @@ const learned = [
           <span class="cs-next__media tr-next">
             <video src="/media/fit-loop.mp4" poster={nextPoster.src} muted loop playsinline preload="none" aria-hidden="true" data-next-video></video>
           </span>
-          <span class="cs-next__title">Fit Loop <span aria-hidden="true">→</span></span>
+          <span class="cs-next__title">Fit Loop</span>
         </a>
-        <a class="cs-next__top" href="#top">↑&nbsp; Back to top</a>
+        <a class="cs-next__top" href="#top">Back to top</a>
       </nav>
     </article>
   </div>
@@ -481,7 +481,7 @@ const learned = [
   const more = [...document.querySelectorAll<HTMLButtonElement>('[data-persona]')];
   const setOpen = (btn: HTMLButtonElement, on: boolean) => {
     btn.setAttribute('aria-expanded', String(on));
-    btn.querySelector('[data-more]')!.textContent = on ? 'Show less ↑' : 'Read more ↓';
+    btn.querySelector('[data-more]')!.textContent = on ? 'Show less' : 'Read more';
     document.getElementById(btn.getAttribute('aria-controls')!)!.hidden = !on;
   };
   more.forEach((btn) => btn.addEventListener('click', () => {

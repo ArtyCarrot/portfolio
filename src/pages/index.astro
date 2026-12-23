@@ -8,17 +8,21 @@ import CrayonDoodle from '../assets/doodles/crayon.svg';
 import CrayonMode from '../components/CrayonMode.astro';
 import { projects } from '../data/projects';
 
-const featured = projects.filter((p) => p.featured);
-const more = projects.filter((p) => !p.featured);
+const FLOATING = 4; // the first 4 float around the hello, then join the grid
 ---
 <BaseLayout>
   <div class="home container">
+    <script is:inline>
+      // no floating for people who prefer less motion: they get the plain grid next to the hello
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('is-floaty');
+    </script>
     <section class="intro" aria-labelledby="hero-heading">
       <div class="intro-inner">
-        <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I turn people's stories into playful magic :)">
+        <h1 id="hero-heading" class="hero" aria-label="Hi, I'm Nghi! I tinker with tech and learn from people to bring magic to products :)">
           <span class="line">Hi, I'm <span class="crayon-spot name-swap" data-note="name" data-mark="underline" data-teaser="Say my name" data-normal-button data-cursor="Click me" role="button" tabindex="0" aria-pressed="false">Nghi!</span></span>
-          <span class="line">I turn people's stories</span>
-          <span class="line">into playful <span class="crayon-spot" data-note="magic" data-mark="underline" data-teaser="What's magical">mag<span class="magic-i" data-cursor="Pick up the wand"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> <span class="crayon-spot" data-note="smile" data-teaser="Why kaomoji?" data-mark="circle">:)</span></span>
+          <span class="line">I tinker with tech and</span>
+          <span class="line">learn from people to</span>
+          <span class="line">bring <span class="crayon-spot" data-note="magic" data-mark="underline" data-teaser="What's magical">mag<span class="magic-i" data-cursor="Pick up the wand"><span class="magic-i__letter">i</span><MagicI class="magic-i__doodle" aria-hidden="true" /></span>c</span> to products <span class="crayon-spot" data-note="smile" data-teaser="Why kaomoji?" data-mark="circle">:)</span></span>
         </h1>
         <ul class="credentials">
           <li>Product Designer</li>
@@ -38,45 +42,86 @@ const more = projects.filter((p) => !p.featured);
       </div>
     </section>
 
-    <section class="featured" id="work" aria-label="Featured projects">
-      {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
-      {more.length > 0 && (
-        <section class="more" aria-label="More projects">
-          <button class="see-more" type="button" aria-expanded="false" aria-controls="more-panel" data-more-toggle>
-            <span data-more-label>more projects</span>
-            <span class="see-more__arrow" aria-hidden="true">↓</span>
-          </button>
-          <div class="more__panel" id="more-panel" data-more-panel inert>
-            <div class="more__grid">
-              {more.map((p) => <ProjectCard project={p} small />)}
-            </div>
-          </div>
-        </section>
-      )}
+    <!-- the floating cards start out over this empty space, then glide down into the grid below -->
+    <div class="stage" data-stage aria-hidden="true"></div>
+
+    <section class="featured" id="work" aria-label="Projects" data-projects>
+      {projects.map((p, i) => (
+        <div class:list={['slot', i < FLOATING ? `slot--${i + 1}` : 'slot--still is-landed']} style={`--i: ${i}`}>
+          <div class="float"><ProjectCard project={p} eager={i < FLOATING} /></div>
+        </div>
+      ))}
     </section>
   </div>
   <CrayonMode />
 </BaseLayout>
 
 <script>
-  // "more projects ↓" opens the rest of the work under the featured cards (and "show less ↑" closes it)
-  const toggle = document.querySelector<HTMLButtonElement>('[data-more-toggle]');
-  const panel = document.querySelector<HTMLElement>('[data-more-panel]');
-  const label = toggle?.querySelector<HTMLElement>('[data-more-label]');
-  if (toggle && panel && label) {
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(open));
-      label.textContent = open ? 'show less' : 'more projects';
-      panel.inert = !open; // closed cards can't be tabbed to
-      panel.classList.remove('is-done');
-      panel.classList.toggle('is-open', open);
-      // no animation to wait for with reduced motion
-      if (open && window.matchMedia('(prefers-reduced-motion: reduce)').matches) panel.classList.add('is-done');
-    });
-    panel.addEventListener('transitionend', (e) => {
-      if (e.target === panel && panel.classList.contains('is-open')) panel.classList.add('is-done');
-    });
+  // Projects float around the hello on the first screen, then glide into the 2-column grid as you scroll.
+  // The grid is the real layout. JS measures where each card floats (--dx / --dy / --w0) and sets how far
+  // along we are (--p: 0 = floating, 1 = in the grid); the CSS does the rest.
+  const home = document.querySelector<HTMLElement>('.home.is-floaty');
+  const stage = home?.querySelector<HTMLElement>('[data-stage]');
+  const grid = home?.querySelector<HTMLElement>('[data-projects]');
+  if (home && stage && grid) {
+    const wide = window.matchMedia('(min-width: 900px)');
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const slots = [...grid.querySelectorAll<HTMLElement>('.slot:not(.slot--still)')];
+    // left, top, width inside the stage (0 to 1)
+    const SPOTS = [[0, 0.07, 0.29], [0.73, 0.03, 0.265], [0.025, 0.56, 0.255], [0.715, 0.53, 0.28]];
+    let distance = 1;
+
+    const update = () => {
+      if (!wide.matches) return;
+      const t = Math.min(1, Math.max(0, window.scrollY / distance));
+      const p = (1 - Math.cos(Math.PI * t)) / 2;
+      home.style.setProperty('--p', p.toFixed(4));
+      slots.forEach((slot) => slot.classList.toggle('is-landed', p > 0.8));
+    };
+
+    const measure = () => {
+      if (!wide.matches) return;
+      // how tall is each card once it's in the grid? hold that space open for it
+      home.classList.add('is-measuring');
+      home.style.setProperty('--p', '1');
+      slots.forEach((slot) => { slot.classList.add('is-landed'); slot.style.height = ''; });
+      const heights = slots.map((slot) => (slot.firstElementChild as HTMLElement).offsetHeight);
+      slots.forEach((slot, i) => { slot.style.height = `${heights[i]}px`; });
+      const from = stage.getBoundingClientRect();
+      slots.forEach((slot, i) => {
+        const to = slot.getBoundingClientRect();
+        const [x, y, w] = SPOTS[i];
+        slot.style.setProperty('--dx', `${from.left + from.width * x - to.left}px`);
+        slot.style.setProperty('--dy', `${from.top + from.height * y - to.top}px`);
+        slot.style.setProperty('--w0', `${from.width * w}px`);
+      });
+      distance = Math.max(1, (grid.getBoundingClientRect().top + window.scrollY - 64) * 0.92);
+      update();
+      void home.offsetWidth;
+      home.classList.remove('is-measuring');
+    };
+
+    let queued = false, mx = 0, my = 0;
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+        home.style.setProperty('--mx', mx.toFixed(3));
+        home.style.setProperty('--my', my.toFixed(3));
+      });
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      if (!wide.matches || !mouse.matches || e.pointerType !== 'mouse') return;
+      mx = (e.clientX / window.innerWidth) * 2 - 1;
+      my = (e.clientY / window.innerHeight) * 2 - 1;
+      queue();
+    }, { passive: true });
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+    measure();
   }
 </script>
 
@@ -324,10 +369,7 @@ const more = projects.filter((p) => !p.featured);
   /* Big screens: more breathing room between the hello and the cards.
      Cards trim to 680px (still bigger than the live 552) so the hello column keeps its width. */
   @media (min-width: 1440px) {
-    .home {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 680px);
-      column-gap: var(--space-10); /* 120 */
-    }
+    .home { grid-template-columns: minmax(0, 490px) minmax(0, 1fr); }
   }
 
   /* Hello + drawing sit centered in the screen (below the nav) and stay there while the cards scroll */
@@ -344,13 +386,15 @@ const more = projects.filter((p) => !p.featured);
   }
 
   .hero {
-    /* 44 at 1440 so the 3 lines fit the 40% column; scales down on smaller laptops */
+    /* about 40 at 1440 so the 4 lines fit the 40% column; scales down on smaller laptops */
     font-size: clamp(32px, 3.05vw, 44px);
     line-height: 1.25;
     font-weight: 700;
     color: var(--color-text-primary);
     margin: 0;
   }
+  /* side-by-side layout: always scale with the column, so ":)" never drops to its own line */
+  @media (min-width: 900px) { .hero { font-size: min(2.8vw, 41px); } }
   .hero .line { display: block; }
   /* Figma "Home — Desktop CHOOSEN FINAL": line 1 black, every line after it one dark orange
      (#F16C00, 3.05:1, passes for big text) */
@@ -487,67 +531,110 @@ const more = projects.filter((p) => !p.featured);
     white-space: nowrap;
   }
   /* shorter laptop screens: smaller drawing so the crayon stays on screen */
-  @media (max-height: 820px) and (min-width: 1024px) {
+  @media (max-height: 820px) and (min-width: 900px) {
     .hello-art { width: min(320px, 100%); margin-top: var(--space-6); }
   }
 
   .featured { display: flex; flex-direction: column; gap: var(--space-5); }
   /* nav "work" jumps here; leave room for the sticky header */
   .featured { scroll-margin-top: calc(64px + var(--space-5)); }
-  /* the rest of the work: a "more projects" button that opens smaller cards, 2 per row */
-  .more { display: flex; flex-direction: column; margin-top: var(--space-4); }
-  .see-more {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border: 0;
-    border-radius: 22px;
-    background: none;
-    font: inherit;
-    font-size: 20px;
-    line-height: 32px;
-    color: var(--color-text-primary);
-    cursor: pointer;
-  }
-  /* quiet hover, same as the nav links: grey text just turns black */
-  .see-more > span { opacity: 0.6; transition: opacity 200ms ease-out; }
-  .see-more:hover > span, .see-more:focus-visible > span { opacity: 1; }
-  .see-more__arrow { display: inline-block; transition: transform 300ms ease-out; }
-  .see-more[aria-expanded='true'] .see-more__arrow { transform: rotate(180deg); }
-  /* opens smoothly: the row grows from 0 to its full height */
-  .more__panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 450ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .more__panel.is-open { grid-template-rows: 1fr; }
-  .more__panel > .more__grid {
-    min-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 300ms ease-out;
-  }
-  .more__panel.is-open > .more__grid { opacity: 1; padding-top: var(--space-5); }
-  /* once open, let the cards' hover outline and bounce spill out again */
-  .more__panel.is-done > .more__grid { overflow: visible; }
-  @media (prefers-reduced-motion: reduce) {
-    .more__panel, .more__panel > .more__grid, .see-more__arrow { transition: none; }
-  }
-  .more__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7); /* cards bleed 16px each side, so this leaves room for the hover outline */
-    row-gap: var(--space-5);
-  }
-  @media (max-width: 767px) {
-    .more__grid { grid-template-columns: minmax(0, 1fr); }
-  }
+  .stage { display: none; }
 
+  @media (min-width: 900px) {
+    .home { column-gap: var(--space-7); }
+    .featured {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
+      align-items: start;
+      scroll-margin-top: 64px;
+      padding-top: var(--space-5);
+      margin-inline: calc(-1 * var(--space-3)); /* pictures line up with the page edge */
+    }
+
+    /* First screen: hello in the middle, projects floating on both sides (the stage sits behind it, same cell).
+       Grid of all projects below, full width. */
+    .home.is-floaty { grid-template-columns: minmax(0, 1fr); }
+    .is-floaty .intro, .is-floaty .stage { grid-area: 1 / 1; }
+    .is-floaty .intro { justify-self: center; width: 39%; }
+    .is-floaty .intro-inner { align-items: center; text-align: center; }
+    .is-floaty .credentials { justify-content: center; }
+    .is-floaty .stage {
+      /* fills the first screen, but never so tall that the two rows drift apart, or so short that they touch */
+      --h: max(600px, min(46vw, 660px), min(100svh - 64px, 58vw, 860px));
+      display: block;
+      pointer-events: none;
+      height: var(--h);
+      margin-top: calc(-1 * var(--space-8) + max(0px, (100svh - 64px - var(--h)) / 2));
+    }
+    .is-floaty .featured { grid-column: 1 / -1; }
+    /* the hello fades as the cards pass over it */
+    .is-floaty .intro { opacity: calc(1 - var(--p, 0) * 1.5); }
+
+    .slot { position: relative; }
+    .slot:hover, .slot:focus-within { z-index: 2; }
+    .slot--still { --p: 1; }
+    .slot--1 { --tilt: -2deg;   --depth: 10px; }
+    .slot--2 { --tilt: 2.5deg;  --depth: -7px; }
+    .slot--3 { --tilt: 2deg;    --depth: -9px; }
+    .slot--4 { --tilt: -1.5deg; --depth: 8px; }
+    .is-floaty .slot:not(.slot--still) .float {
+      --left: calc(1 - var(--p, 1)); /* how much floating is left */
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(var(--w0, 100%) * var(--left) + 100% * var(--p, 1));
+      translate: calc(var(--dx, 0px) * var(--left)) calc(var(--dy, 0px) * var(--left));
+    }
+
+    .slot :global(.project-card) {
+      margin: 0;
+      padding: var(--space-3);
+      gap: 0;
+    }
+    .is-floaty .slot:not(.slot--still) :global(.project-card) {
+      rotate: calc(var(--tilt) * var(--left));
+      /* --mx / --my go from -1 to 1 with the mouse; --depth is how far this card drifts */
+      translate: calc(var(--mx, 0) * var(--depth) * var(--left)) calc(var(--my, 0) * var(--depth) * var(--left));
+      transition:
+        box-shadow 200ms ease-out,
+        transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        rotate 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: float-in 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i) * 110ms + 100ms);
+    }
+    .is-floaty .slot:not(.slot--still):hover :global(.project-card),
+    .is-floaty .slot:not(.slot--still):focus-within :global(.project-card) { rotate: 0deg; }
+    .slot :global(.project-card:hover), .slot :global(.project-card:focus-visible) {
+      box-shadow: inset 0 0 0 4px var(--color-accent-yellow), 0 16px 40px rgb(0 0 0 / 0.14);
+    }
+    .slot :global(.media) { border-radius: 22px; }
+    .slot :global(.title-row) { flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); }
+    /* titles grow from their floating size to 28px */
+    .slot { --t0: 20px; }
+    .slot--1 { --t0: clamp(20px, 1.95vw, 28px); }
+    .slot :global(.title) { font-size: calc(var(--t0) + (28px - var(--t0)) * var(--p, 1)); line-height: 1.15; }
+
+    /* floating: the description waits for a hover. In the grid it's always there. */
+    .slot :global(.description) { margin-top: var(--space-2); }
+    .is-floaty .slot:not(.slot--still) :global(.description) {
+      max-height: 0; margin-top: 0; opacity: 0; overflow: hidden;
+      transition: max-height 350ms ease-out, margin-top 350ms ease-out, opacity 250ms ease-out;
+    }
+    .is-floaty .slot.is-landed:not(.slot--still) :global(.description),
+    .is-floaty .slot:not(.slot--still):hover :global(.description),
+    .is-floaty .slot:not(.slot--still):focus-within :global(.description) { max-height: 170px; margin-top: var(--space-2); opacity: 1; }
+    .is-measuring .slot :global(*) { transition: none !important; }
+  }
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .slot { --t0: 16px; }
+    .slot:not(.slot--1):not(.is-landed) :global(.tags li:nth-child(2)) { display: none; } /* no room for two */
+  }
+  @keyframes float-in { from { opacity: 0; transform: translateY(48px) scale(0.94); } }
 
   /* Tablet + phone: same as the live homepage, everything stacks */
-  @media (max-width: 1023px) {
+  @media (max-width: 899px) {
     .home { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-9); padding-top: var(--space-7); }
     .intro { margin-top: 0; }
     .intro-inner { position: static; min-height: 0; padding-block: 0; }

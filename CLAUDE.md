@@ -10,6 +10,7 @@ You are helping Nghi (goes by Carot), a product designer, build her portfolio we
 - **Always read the Figma frame first** (Figma MCP: `get_design_context` + `get_screenshot`) and match it: spacing, sizes, colors, type.
 - **Use the design tokens in section 3.** Never invent new colors, sizes, or spacing.
 - **Font: Outfit only.** Never add another font.
+- **No arrows in buttons or links** (no ↗ → ← ↑ ↓).
 - After building something, tell her in 2–3 short lines what you made and how to check it (`npm run dev`, which URL).
 - Keep her copy **exactly as written** in Figma. Don't rewrite text unless she asks.
 - Voice for any UI text you need to add: casual, warm, short. **No em dashes.**
@@ -22,7 +23,7 @@ You are helping Nghi (goes by Carot), a product designer, build her portfolio we
 - **Who:** Nghi Tran (Carot). Cognitive Science (Design & Interaction) / HCI student at UC San Diego. Product designer who loves people, art, AR, and a little magic.
 - **Goal:** a clean, fast portfolio that recruiters can skim in seconds, with a few small moments of magic.
 - **Vibe:** sunshine and positive energy, clean white pages, hand-drawn touches (carrot logo, little stars), orange highlights on key words.
-- **Core message:** "I turn people's stories into playful magic :)"
+- **Core message:** "I tinker with tech and learn from people to bring magic to products :)"
 
 ---
 
@@ -124,7 +125,7 @@ These match the Figma variables (collections: Primitives, Color, Spacing, Radius
 | Wordmark | 18 / 24 | 300 | "carot" next to the logo (`--color-accent-orange-text`), hidden on phones |
 | Note | 14 / 20 | 400 | The "psst" note by the character (`--color-text-note`) |
 
-The homepage headline uses Heading 1 scaled to **44 / 55** at 1440 (`clamp(32px, 3.05vw, 44px)`) so it fits the 40% column.
+The homepage headline uses Heading 1 scaled to **40 / 50** at 1440 (`min(2.8vw, 41px)`) so it fits the center column.
 
 **Spacing rules:** related things close (8–24), separate groups far (56–120). Padding inside a card is always smaller than the gap between cards. Sections in case studies are 120px apart.
 
@@ -174,7 +175,7 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 - Default: muted label, no marker.
 - Hover: small **orange star** (logo orange) appears left of the label, label turns primary.
 - Current (section in view, use IntersectionObserver): thin **2px grey line** left of the label, label primary.
-- Clicking scrolls smoothly to the section. Top item: "← Back to work".
+- Clicking scrolls smoothly to the section. Top item: "Back to work".
 - On mobile: hide the side nav (or turn it into a small horizontal scroller).
 
 **SectionHeading**: eyebrow `01  PROBLEM` (Body 2 Bold, uppercase, 8% letter-spacing, muted) → headline (Heading 3) with **one key phrase in `--color-accent-orange-hover`** → optional 1–2 line intro (Body 1, muted, max-width 760px).
@@ -192,13 +193,13 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 ## 6. Pages
 
 ### Home (`/`), Figma `706:252` (live)
-- **40 / 60 split.** Left = hello column (headline, credentials, character + note), centered vertically in the screen and sticky while the cards scroll. Right = featured cards. At 1440+: cards 680px, 120px gap. 1024–1439: 2fr / 3fr, 56px gap. Under 1024: everything stacks and is centered.
-- Headline: "Hi, I'm Nghi!" (black) / "I turn people's stories" / "into playful magic :)" (on phones it flows as one sentence). Figma still shows the older line. **Everything after line 1 is `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
+- **Hello in the middle, projects around it** (built in code, not in Figma yet; Figma still shows the older 40 / 60 split). 900px and up: the intro (headline, credentials, character + hint) is centered, with 2 projects floating on each side (Fit Loop top left, A Wish from Home top right, Transfer bottom left, Camera bottom right), all visible on the first screen. On scroll the intro fades and the cards glide into a 2-column grid of all projects. Under 900: intro, then a stacked list of all projects. `prefers-reduced-motion`: no floating, intro beside a still 2-column grid. Float positions are `SPOTS` in `index.astro`.
+- Headline: "Hi, I'm Nghi!" (black) / "I tinker with tech and" / "learn from people to" / "bring magic to products :)" (on phones it flows as one sentence). Figma still says "play" instead of "tinker". **Everything after line 1 is `--color-accent-orange-text` (#F16C00)**, from Figma "CHOOSEN FINAL". The "i" in magic is the hand-drawn wand from Figma, don't fake it with a font character.
 - **The wand:** click the "i" to hold it as your cursor; letters near its star float, letters it touches drift free; any click (or Esc) puts it back and everything returns home. On phones: tap the "i", drag anywhere to move it (the page doesn't scroll and taps don't open links while holding), and a round X at the bottom puts it back. Keep this working.
 - Credentials (`--color-text-faint`, grey star between): `Product Designer ★ HCI @UCSD ★ Prev AR @ Snap` (role first so recruiters see it right away; the crayon marks stay on UCSD and Snap).
 - Character + hint: Figma "Home / Normal" (`772:878`) → `hello-illustration.svg` (414×301) + the crayon as its own button (`crayon.svg`, Figma `773:1008`). Hint "Grab the crayon to learn more about me :)" is real text above the arrow.
 - **Crayon mode** (`src/components/CrayonMode.astro`, spec: `Crayon mode build spec.pdf`, Figma section "08 · Crayon mode prototype"): click the crayon → orange brush marks (`/crayon-underline.svg`, `/crayon-circle.svg`) draw in on the logo, "Nghi!", "magic", ":)", and both credentials. Each mark opens a note (copy from Figma components `773:1013`…`779:1245`); one at a time, closes on outside click, the same mark, or Esc. Toast once per visit, "Put the crayon back" pill (or Esc) exits. Phones: notes are a bottom sheet. The wand is off while crayon mode is on.
-- Featured cards (4), in this order: A Wish from Home, Fit Loop, Transfer Resource Website, Carot's Memories Camera. Fit Loop and Transfer Resource Website open their case studies (`/work/fit-loop`, `/work/transfer-resource-website`); the others still link to their Notion write-ups (open in a new tab). Below them, a **"more projects ↓"** button opens every non-featured project as smaller cards, 2 per row (YOUtopia, Voice Note Drop for now); it turns into "show less ↑". All work lives on the homepage; there is no separate Work page.
+- All projects show on the homepage, no "more projects" button and no separate Work page. Order: Fit Loop, A Wish from Home, Transfer Resource Website, Carot's Memories Camera (these 4 float), then YOUtopia and Voice Note Drop (grid only). Fit Loop and Transfer Resource Website open their case studies (`/work/fit-loop`, `/work/transfer-resource-website`); the others still link to Notion (open in a new tab).
 - Nav for now: work → `/#work` (scrolls to the cards on home), play + about → Notion, contact → LinkedIn.
 
 ### Work (`/work`), Figma `355:285`
@@ -208,9 +209,9 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 Same structure for all 4 (match the Figma frames in section 4):
 1. Top nav (SiteHeader)
 2. Body: **SideNav (left, sticky)** + main column
-3. Overview: title (Heading 1), tagline (Heading 3, one orange phrase), meta line (Body 1 Bold muted, grey stars between), tags, hero media, 2–3 line summary, links (teal, with ↗)
+3. Overview: title (Heading 1), tagline (Heading 3, one orange phrase), meta line (Body 1 Bold muted, grey stars between), tags, hero media, 2–3 line summary, links (teal, no arrow)
 4. Numbered sections (SectionHeading + visuals + Points), 120px apart
-5. "Next project" card at the end + "↑ Back to top"
+5. "Next project" card at the end + "Back to top"
 
 Write each case study's content as Markdown/frontmatter. **Copy the text from the Figma frames exactly.** Anything in `[brackets]` is a placeholder Nghi still needs to fill. Leave it visible and tell her.
 
@@ -226,7 +227,7 @@ Fun interactive page. Build it **last**, after everything else ships. Follow the
 
 | # | Title | Tags | Description | Links to |
 |---|---|---|---|---|
-| 1 | Fit Loop- an AR closet | Product Designer · AR& Mobile | An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop. | `/work/fit-loop` |
+| 1 | Fit Loop: an AR closet | Product Designer · AR & Mobile | An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop. | `/work/fit-loop` |
 | 2 | A Wish from Home | UXUI & Visual · AR | A Snapchat AR lens that helps Vietnamese immigrants far from home experience Tet anywhere. | `/work/a-wish-from-home` |
 | 3 | Transfer Resource Website | UXUI · Website redesign | A website that helps Cosumnes River College students in the Transfer Club find the information they need to transfer. | `/work/transfer-resource-website` |
 | 4 | Carot's Memories Camera | Personal Project · Website | An interactive birthday website I designed and built for a close friend. | `/work/carots-memories-camera` (live site: https://gabbday.netlify.app/) |

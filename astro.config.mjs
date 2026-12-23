@@ -1,4 +1,4 @@
 import { defineConfig } from 'astro/config';
 
-// When you deploy, set `site` to your real URL (e.g. https://nghi.netlify.app)
-export default defineConfig({});
+// `site` is the live address (used for link previews)
+export default defineConfig({ site: 'https://www.carot.work' });

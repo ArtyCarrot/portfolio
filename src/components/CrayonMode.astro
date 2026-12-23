@@ -168,6 +168,7 @@ import snap from '../assets/crayon/snap.png';
     // column, so the clicked word stays visible. ":)" and the name open to their right. Always 12px from what it's under.
     const placeNote = () => {
       if (!openSpot || note.hidden) return;
+      note.style.width = '';
       if (window.matchMedia('(max-width: 767px)').matches) {
         note.style.left = note.style.top = ''; // phones: bottom sheet (CSS)
         return;
@@ -177,8 +178,13 @@ import snap from '../assets/crayon/snap.png';
       const creds = document.querySelector<HTMLElement>('.credentials')!;
       const col = hero.getBoundingClientRect();
       const spot = openSpot.getBoundingClientRect();
-      const w = note.offsetWidth, h = note.offsetHeight;
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      // ":)" opens right beside its circle (which hangs 14px outside the letters); tight screens get a narrower note
+      const besideSmile = spot.right + 14 + GAP;
+      const smileRoom = vw - GAP - besideSmile;
+      const smileFits = key === 'smile' && smileRoom >= 220;
+      if (smileFits && smileRoom < note.offsetWidth) note.style.width = `${Math.floor(smileRoom)}px`;
+      let w = note.offsetWidth, h = note.offsetHeight;
       // (the note's 12px border + padding hangs left of the text column, like Figma)
       let x = col.left - GAP, y = 0;
       const underCreds = creds.getBoundingClientRect().bottom + GAP; // just below the credential underlines
@@ -186,16 +192,33 @@ import snap from '../assets/crayon/snap.png';
       if (key === 'logo') { x = spot.left; y = spot.bottom; }
       else if (key === 'magic') { y = hero.getBoundingClientRect().bottom + GAP - 8; }
       else if (key === 'snap') { x = spot.left - 14; y = underCreds; }
-      else if (key === 'smile' && spot.right + 65 + w <= vw - GAP) { x = spot.right + 65; y = spot.top - 17; }
+      else if (smileFits) { x = besideSmile; y = spot.top + spot.height / 2 - h / 2; }
+      else if (key === 'smile') { x = spot.left + spot.width / 2 - w / 2; y = underCreds; }
       else if (key === 'name') {
         // right next to "Nghi!", lifted so the tagline below stays readable; no room there: just under the name
-        if (spot.right + 24 + w <= vw - GAP) { x = spot.right + 24; y = spot.bottom - h - 6; }
+        const centered = getComputedStyle(hero).textAlign === 'center';
+        if (centered && vw - GAP - (col.right + GAP) >= 220) {
+          // hello in the middle: stay under the menu, and just clear of the headline lines beside the note
+          const lines = [...hero.querySelectorAll('.line')].map((line) => {
+            const text = document.createRange();
+            text.selectNodeContents(line);
+            return text.getBoundingClientRect();
+          });
+          for (let pass = 0; pass < 2; pass++) {
+            y = Math.max(64 + GAP, spot.bottom - h - 6);
+            x = Math.max(...lines.filter((l) => l.bottom > y && l.top < y + h).map((l) => l.right)) + 2 * GAP;
+            if (x + w <= vw - GAP) break;
+            note.style.width = `${Math.floor(vw - GAP - col.right - 2 * GAP)}px`;
+            w = note.offsetWidth; h = note.offsetHeight;
+          }
+        }
+        else if (spot.right + 24 + w <= vw - GAP) { x = spot.right + 24; y = spot.bottom - h - 6; }
         else { x = spot.left + spot.width / 2 - w / 2; y = spot.bottom + GAP; }
       }
-      else { y = underCreds; } // ucsd (and ":)" when there's no room on the right)
+      else { y = underCreds; } // ucsd
 
       // stacked layouts: the hello is centered, so center the note under it too
-      if (key !== 'logo' && key !== 'smile' && key !== 'name' && window.matchMedia('(max-width: 1023px)').matches) x = col.left + col.width / 2 - w / 2;
+      if (key !== 'logo' && key !== 'smile' && key !== 'name' && getComputedStyle(hero).textAlign === 'center') x = col.left + col.width / 2 - w / 2;
       // no room below? open above instead
       if (y + h > vh - GAP && key !== 'logo') {
         const top = (key === 'smile' ? spot : col).top;
