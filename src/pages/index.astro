@@ -554,18 +554,22 @@ const FLOATING = 4; // the first 4 float around the hello, then join the grid
 
     /* First screen: hello in the middle, projects floating on both sides (the stage sits behind it, same cell).
        Grid of all projects below, full width. */
-    .home.is-floaty { grid-template-columns: minmax(0, 1fr); }
+    .home.is-floaty {
+      grid-template-columns: minmax(0, 1fr);
+      /* the floating area fills the first screen, but never so tall that the two rows drift apart, or so short that they touch */
+      --h: max(600px, min(46vw, 660px), min(100svh - 64px, 68vw, 860px));
+      /* tall windows: space left over. A bit more goes below than above, so it looks centered under the nav */
+      --spare: max(0px, 100svh - 64px - var(--h));
+    }
     .is-floaty .intro, .is-floaty .stage { grid-area: 1 / 1; }
     .is-floaty .intro { justify-self: center; width: 39%; }
-    .is-floaty .intro-inner { align-items: center; text-align: center; }
+    .is-floaty .intro-inner { align-items: center; text-align: center; padding-bottom: calc(var(--space-5) + var(--spare) * 0.24); }
     .is-floaty .credentials { justify-content: center; }
     .is-floaty .stage {
-      /* fills the first screen, but never so tall that the two rows drift apart, or so short that they touch */
-      --h: max(600px, min(46vw, 660px), min(100svh - 64px, 58vw, 860px));
       display: block;
       pointer-events: none;
       height: var(--h);
-      margin-top: calc(-1 * var(--space-8) + max(0px, (100svh - 64px - var(--h)) / 2));
+      margin-top: calc(-1 * var(--space-8) + var(--spare) * 0.38);
     }
     .is-floaty .featured { grid-column: 1 / -1; }
     /* the hello fades as the cards pass over it */

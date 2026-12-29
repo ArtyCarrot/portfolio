@@ -189,7 +189,15 @@ import snap from '../assets/crayon/snap.png';
       let x = col.left - GAP, y = 0;
       const underCreds = creds.getBoundingClientRect().bottom + GAP; // just below the credential underlines
 
-      if (key === 'logo') { x = spot.left; y = spot.bottom; }
+      if (key === 'logo') {
+        // under the nav; with the hello in the middle, keep the note clear of the headline
+        x = spot.left; y = 64 + GAP;
+        const room = col.left - GAP - x;
+        if (getComputedStyle(hero).textAlign === 'center' && room >= 200 && room < w) {
+          note.style.width = `${Math.floor(room)}px`;
+          w = note.offsetWidth; h = note.offsetHeight;
+        }
+      }
       else if (key === 'magic') { y = hero.getBoundingClientRect().bottom + GAP - 8; }
       else if (key === 'snap') { x = spot.left - 14; y = underCreds; }
       else if (smileFits) { x = besideSmile; y = spot.top + spot.height / 2 - h / 2; }

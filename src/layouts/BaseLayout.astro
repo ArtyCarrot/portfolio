@@ -1,13 +1,14 @@
 ---
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
 import StarCursor from '../components/StarCursor.astro';
 
 interface Props {
   title?: string;
   description?: string;
   current?: 'work' | 'play' | 'about' | 'contact';
-  compactHeader?: boolean; // thinner nav with the "carot" wordmark + phone menu (on by default)
+  compactHeader?: boolean; // floating nav + phone menu (on by default)
   noindex?: boolean; // drafts: keep out of search engines
 }
 const {
@@ -53,6 +54,7 @@ const previewImage = new URL('/link-preview.png', site).href;
     <main id="main">
       <slot />
     </main>
+    <Footer />
     <StarCursor />
   </body>
 </html>
