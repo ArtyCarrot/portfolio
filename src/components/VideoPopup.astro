@@ -1,0 +1,71 @@
+---
+// Big video player for project cards that have a `fullVideo`. The card opens it; click outside, the X, or Esc closes it.
+---
+<div class="vp" role="dialog" aria-modal="true" tabindex="-1" data-video-popup hidden>
+  <video class="vp__video" controls playsinline preload="none"></video>
+  <button type="button" class="vp__close" aria-label="Close" data-note-close>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+  </button>
+</div>
+
+<script>
+  import { sfx } from '../scripts/sfx';
+
+  const pop = document.querySelector<HTMLElement>('[data-video-popup]');
+  const video = pop?.querySelector('video');
+  if (pop && video) {
+    const root = document.documentElement;
+    document.body.append(pop); // outside <main>, so everything behind it can be switched off
+    const behind = () => [...document.body.children].filter((el) => el !== pop && !/^(SCRIPT|STYLE)$/.test(el.tagName) && !el.matches('.star-cursor, .star-cursor__label')) as HTMLElement[];
+    let from: HTMLAnchorElement | null = null;
+
+    const close = () => {
+      if (pop.hidden) return;
+      sfx.noteClose();
+      video.pause();
+      video.removeAttribute('src');
+      video.load(); // stop downloading
+      pop.hidden = true;
+      root.style.overflow = '';
+      document.body.style.paddingRight = '';
+      behind().forEach((el) => { el.inert = false; });
+      from?.focus({ preventScroll: true });
+      from?.querySelector('video')?.pause(); // focus wakes the small preview, keep it calm
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>('a[data-video-open]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        from = card;
+        card.querySelector('video')?.pause();
+        const [w, h] = card.dataset.videoSize!.split('x').map(Number);
+        pop.style.setProperty('--ratio', String(w / h));
+        pop.setAttribute('aria-label', `${card.querySelector('h2')?.textContent} video`);
+        video.width = w;
+        video.height = h;
+        video.src = card.href;
+        const bar = window.innerWidth - root.clientWidth; // keep the page from jumping when the scrollbar goes
+        root.style.overflow = 'hidden';
+        document.body.style.paddingRight = bar ? `${bar}px` : '';
+        behind().forEach((el) => { el.inert = true; });
+        pop.hidden = false;
+        pop.focus({ preventScroll: true });
+        video.play().catch(() => {}); // if the browser says no, the play button is right there
+      });
+    });
+    pop.addEventListener('click', (e) => { if (e.target !== video) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.fullscreenElement) close(); });
+  }
+</script>
+
+<style>
+  .vp { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-9) var(--space-7); background: color-mix(in srgb, var(--color-bg-inverse) 80%, transparent); outline: none; animation: vp-fade 200ms ease-out; }
+  .vp[hidden] { display: none; }
+  .vp__video { display: block; width: min(1280px, 100%, (100dvh - 2 * var(--space-9)) * var(--ratio, 1.74)); height: auto; aspect-ratio: var(--ratio, 1.74); border-radius: var(--radius-md); background: var(--color-bg-inverse); animation: vp-in 250ms ease-out; }
+  .vp__close { position: fixed; top: var(--space-4); right: var(--space-5); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-bg-page); color: var(--color-text-primary); cursor: pointer; }
+  @keyframes vp-fade { from { opacity: 0; } }
+  @keyframes vp-in { from { transform: scale(0.96); } }
+  @media (max-width: 767px) { .vp { padding-inline: var(--space-3); } }
+  @media (prefers-reduced-motion: reduce) { .vp, .vp__video { animation: none; } }
+</style>

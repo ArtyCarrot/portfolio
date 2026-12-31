@@ -160,7 +160,7 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 
 ## 5. Global components
 
-**SiteHeader** (`compactHeader` in BaseLayout, text style from Figma `964:3005`): 64px tall sticky bar. Left: small carrot logo (18×36, no wordmark), links home. Middle: `work · play · about · resume` (Nav style, black at 60%, 32px gaps). Right: sound button + envelope icon (starts an email). See-through at the top of the page; on scroll a soft `--color-bg-surface` rounded box fades in, then fades away 1.5s after scrolling stops. It comes back on scroll, mouse near the top, or keyboard focus, and stays while hovered, while the phone menu is open, or in crayon mode. **Phones (< 768):** carrot, sound, envelope, and a 3-line menu button that drops down a small white box (closes on X, tap outside, Esc, or a link).
+**SiteHeader** (`compactHeader` in BaseLayout, text style from Figma `964:3005`): 64px tall sticky bar. Left: small carrot logo (18×36, no wordmark), links home. Middle: `work · play · about · resume` (Nav style, black at 60%, 32px gaps). Right: sound button + envelope icon (starts an email). See-through at the top of the page; on scroll a soft `--color-bg-surface` rounded box fades in; it slides away on scroll down and comes back on scroll up, mouse near the top, or keyboard focus, and stays while the phone menu is open or in crayon mode. Speed and softness live in `src/data/nav-motion.json`. **Phones (< 768):** carrot, sound, envelope, and a 3-line menu button that drops down a small white box (closes on X, tap outside, Esc, or a link).
 
 **ProjectCard** (from `344:81`): rounded image/video (radius 30, ratio 552:302) on a soft background, then title (Sub title 2) + 2 tags (pill, 1.5px black outline, Caption) on one row, then a 1–2 line description (Body 2, muted). Hover / focus: 5px `--color-accent-yellow` outline + springy flex (scale 1.025, 450ms `cubic-bezier(0.34, 1.56, 0.64, 1)`). Whole card is one link. Videos play only on hover / focus (on phones, while on screen).
 
@@ -198,7 +198,7 @@ Node IDs can change if Nghi edits the file. If one is missing, list the page's f
 - Credentials (`--color-text-faint`, grey star between): `Product Designer ★ HCI @UCSD ★ Prev AR @ Snap` (role first so recruiters see it right away; the crayon marks stay on UCSD and Snap).
 - Character + hint: Figma "Home / Normal" (`772:878`) → `hello-illustration.svg` (414×301) + the crayon as its own button (`crayon.svg`, Figma `773:1008`). Hint "Grab the crayon to learn more about me :)" is real text above the arrow.
 - **Crayon mode** (`src/components/CrayonMode.astro`, spec: `Crayon mode build spec.pdf`, Figma section "08 · Crayon mode prototype"): click the crayon → orange brush marks (`/crayon-underline.svg`, `/crayon-circle.svg`) draw in on the logo, "Nghi!", "magic", ":)", and both credentials. Each mark opens a note (copy from Figma components `773:1013`…`779:1245`); one at a time, closes on outside click, the same mark, or Esc. Toast once per visit, "Put the crayon back" pill (or Esc) exits. Phones: notes are a bottom sheet. The wand is off while crayon mode is on.
-- All projects show on the homepage, no "more projects" button and no separate Work page. Order: Fit Loop, A Wish from Home, Transfer Resource Website, Carot's Memories Camera (these 4 float), then YOUtopia and Voice Note Drop (grid only). Fit Loop, A Wish from Home and Transfer Resource Website open their case studies (`/work/fit-loop`, `/work/a-wish-from-home`, `/work/transfer-resource-website`); the others still link to Notion (open in a new tab).
+- All projects show on the homepage, no "more projects" button and no separate Work page. Order: Fit Loop, A Wish from Home, Transfer Resource Website, Carot's Memories Camera (these 4 float), then YOUtopia and Voice Note Drop (grid only). Fit Loop, A Wish from Home and Transfer Resource Website open their case studies (`/work/fit-loop`, `/work/a-wish-from-home`, `/work/transfer-resource-website`); YOUtopia and Carot's Memories Camera link to their Notion pages (new tab); Voice Note Drop opens its full video in a big player (`VideoPopup.astro`, `fullVideo` in `projects.ts`).
 - Nav for now: work → `/#work` (scrolls to the cards on home), play + about → Notion, resume → PDF, envelope → email.
 
 ### Work (`/work`), Figma `355:285`
@@ -226,11 +226,11 @@ Fun interactive page. Build it **last**, after everything else ships. Follow the
 
 | # | Title | Tags | Description | Links to |
 |---|---|---|---|---|
-| 1 | Fit Loop: an AR closet | Product Designer · AR & Mobile | An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop. | `/work/fit-loop` |
-| 2 | A Wish from Home | UXUI & Visual · AR | A Snapchat AR lens that helps Vietnamese immigrants far from home experience Tet anywhere. | `/work/a-wish-from-home` |
-| 3 | Transfer Resource Website | UXUI · Website redesign | A website that helps Cosumnes River College students in the Transfer Club find the information they need to transfer. | `/work/transfer-resource-website` |
-| 4 | Carot's Memories Camera | Personal Project · Website | An interactive birthday website I designed and built for a close friend. | `/work/carots-memories-camera` (live site: https://gabbday.netlify.app/) |
-| 5 | YOUtopia | Project Manager · AR & 3D | An AR treasure hunt for Snap Spectacles that turns the nature around you into items for building your own utopia. | ask Nghi (no case study yet) |
+| 1 | Fit Loop: an AR closet | Product Designer · AR & Mobile | Helps shoppers stop buying duplicates and guessing their size, with their closet in AR. | `/work/fit-loop` |
+| 2 | A Wish from Home | UXUI & Visual · AR | Helps Vietnamese immigrants feel close to family during Tet, with a Snapchat lens used 58K+ times. | `/work/a-wish-from-home` |
+| 3 | Transfer Resource Website | UXUI · Website redesign | Brings scattered transfer info into one place for community college students. | `/work/transfer-resource-website` |
+| 4 | Carot's Memories Camera | Personal Project · Website | Turns a close friend’s birthday into a camera full of memories to explore. | `/work/carots-memories-camera` (live site: https://gabbday.netlify.app/) |
+| 5 | YOUtopia | Project Manager · AR & 3D | Turns the nature around you into an AR treasure hunt where you build your own utopia. | ask Nghi (no case study yet) |
 | 6 | Transfer Community Club | Leadership · Community | As president, I led 10+ events and grew CRC's transfer club to 100+ members. | ask Nghi |
 | 7 | Posters & Social Media | Graphic Design · Social Media | Posters, social posts, and merch I designed for school clubs. | ask Nghi |
 | 8 | Duck Class Shirt | Illustration · Character Design | A duck-themed class shirt with a character system so all 30 classmates felt represented. | ask Nghi |

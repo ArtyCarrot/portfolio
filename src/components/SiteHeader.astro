@@ -1,4 +1,6 @@
 ---
+import navMotion from '../data/nav-motion.json'; // how the bar hides and comes back.
+import { navVars } from '../scripts/nav-motion';
 import CarrotLogo from '../assets/doodles/carrot-logo.svg';
 import { email, resume } from '../data/contact';
 
@@ -13,7 +15,7 @@ const links = [
   { label: 'resume', href: resume },
 ];
 ---
-<header class:list={['site-header-bar', { 'is-compact': compact }]} data-site-header>
+<header class:list={['site-header-bar', { 'is-compact': compact }]} data-site-header data-nav-scroll={navMotion.scroll} style={navVars(navMotion)}>
  <div class="site-header container">
   <span class="logo-wrap">
     <a class="logo" href="/" aria-label="Nghi Tran, home">
@@ -87,31 +89,28 @@ const links = [
     sfx.tap();
   });
 
-  // Top of the page: the nav blends into the page. Scroll and it becomes a floating bar,
-  // which fades away once you stop. It comes back when you scroll, move the mouse near the top, or tab to it.
+  // Top of the page: the nav blends into the page. Scroll down and it slides away,
+  // scroll up and it comes back as a floating bar. Also comes back with the mouse near the top, or Tab.
   const bar = document.querySelector<HTMLElement>('[data-site-header]');
   if (bar) {
-    const IDLE = 1500; // how long it stays after you stop
-    const NEAR = 100; // px from the top that wakes it up
-    let timer = 0;
-    const busy = () => bar.matches('.menu-open, :has(:focus-visible)') || !!bar.querySelector('.site-header:hover')
-      || !!document.documentElement.dataset.crayon;
-    const rest = () => {
-      if (window.scrollY <= 8) return;
-      if (busy()) { timer = window.setTimeout(rest, IDLE); return; }
-      bar.classList.add('is-resting');
+    const NEAR = 64; // px from the top that brings it back
+    const spot = () => Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight); // no iPhone bounce
+    let last = spot();
+    // never hide it while it's being used: phone menu open, keyboard on it, or crayon mode
+    const busy = () => bar.matches('.menu-open, :has(:focus-visible)') || !!document.documentElement.dataset.crayon;
+    const show = () => bar.classList.remove('is-resting');
+    const onScroll = () => {
+      const y = spot();
+      bar.classList.toggle('is-scrolled', y > 8);
+      if (y <= 8 || busy()) { show(); last = y; return; }
+      if (Math.abs(y - last) < Number(bar.dataset.navScroll)) return; // ignore tiny wobbles
+      bar.classList.toggle('is-resting', y > last);
+      last = y;
     };
-    const wake = () => {
-      clearTimeout(timer);
-      bar.classList.remove('is-resting');
-      const scrolled = window.scrollY > 8;
-      bar.classList.toggle('is-scrolled', scrolled);
-      if (scrolled) timer = window.setTimeout(rest, IDLE);
-    };
-    window.addEventListener('scroll', wake, { passive: true });
-    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.clientY < NEAR) wake(); }, { passive: true });
-    bar.addEventListener('focusin', wake);
-    wake();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.clientY < NEAR) show(); }, { passive: true });
+    bar.addEventListener('focusin', show);
+    onScroll();
   }
 
   // Phones (compact header only): the 3-line button opens a little box with the links.
@@ -293,10 +292,11 @@ const links = [
     margin-inline: calc(max(min(var(--page-margin), var(--space-8)), (100% - var(--content-max)) / 2) - var(--edge));
     padding: var(--space-1) var(--space-1) var(--space-1) var(--edge);
     border-radius: var(--radius-md);
-    transition: background-color 300ms ease-out, box-shadow 300ms ease-out, opacity 300ms ease-out, transform 300ms ease-out;
+    transition: background-color 300ms ease-out, box-shadow 300ms ease-out, opacity var(--nav-time) var(--nav-ease), transform var(--nav-time) var(--nav-ease);
   }
   .is-compact.is-scrolled .site-header { background: var(--color-bg-surface); box-shadow: 0 4px 20px rgb(0 0 0 / 0.1); }
-  .is-compact.is-resting .site-header { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+  .is-compact.is-resting .site-header { opacity: 0; transform: translateY(calc(-1 * var(--nav-slide))); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .is-compact .site-header { transition: none; } }
   .is-compact .logo { padding: var(--space-1) 0; margin: 0; }
   .is-compact .header-end { gap: var(--space-1); }
   .is-compact nav a, .is-compact .sound-toggle, .is-compact .mail-link {

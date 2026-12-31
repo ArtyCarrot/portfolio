@@ -3,8 +3,8 @@ import fitLoopPoster from '../assets/posters/fit-loop.jpg';
 import wishPoster from '../assets/posters/a-wish-from-home.jpg';
 import transferPoster from '../assets/posters/transfer-resource-website.jpg';
 import cameraPoster from '../assets/posters/carots-memories-camera.jpg';
-import youtopiaPoster from '../assets/posters/youtopia.png';
-import voiceNotePoster from '../assets/posters/voice-note-drop.png';
+import youtopiaPoster from '../assets/posters/youtopia.jpg';
+import voiceNotePoster from '../assets/posters/voice-note-drop.jpg';
 
 export interface Project {
   title: string;
@@ -13,6 +13,8 @@ export interface Project {
   href: string; // for now: the Notion write-up. Switch to /work/<slug> once case study pages exist.
   video?: string;
   poster?: ImageMetadata;
+  /** card opens its video big instead of a page: href is the video, this is its size, e.g. '1280x736' */
+  fullVideo?: string;
   mediaAlt: string;
   /** how the media sits in the card: full bleed, or framed on a colored background */
   mediaStyle: 'cover' | 'framed' | 'phone';
@@ -26,7 +28,7 @@ export const projects: Project[] = [
   {
     title: 'Fit Loop: an AR closet',
     tags: ['Product Designer', 'AR & Mobile'],
-    description: 'An AR lens for SPECS with a phone companion that lets you bring your digital closet anywhere you shop.',
+    description: 'Helps shoppers stop buying duplicates and guessing their size, with their closet in AR.',
     href: '/work/fit-loop',
     video: '/media/fit-loop.mp4',
     poster: fitLoopPoster,
@@ -37,7 +39,7 @@ export const projects: Project[] = [
   {
     title: 'A Wish from Home',
     tags: ['UXUI & Visual', 'AR'],
-    description: 'A Snapchat AR lens that helps Vietnamese immigrants far from home experience Tet anywhere.',
+    description: 'Helps Vietnamese immigrants feel close to family during Tet, with a Snapchat lens used 58K+ times.',
     href: '/work/a-wish-from-home',
     video: '/media/a-wish-from-home.mp4',
     poster: wishPoster,
@@ -49,7 +51,7 @@ export const projects: Project[] = [
   {
     title: 'Transfer Resource Website',
     tags: ['UXUI', 'Website redesign'],
-    description: 'A website that helps Cosumnes River College students in the Transfer Club find the information they need to transfer.',
+    description: 'Brings scattered transfer info into one place for community college students.',
     href: '/work/transfer-resource-website',
     video: '/media/transfer-resource-website.mp4',
     poster: transferPoster,
@@ -61,7 +63,7 @@ export const projects: Project[] = [
   {
     title: 'Carot’s Memories Camera',
     tags: ['Personal Project', 'Website'],
-    description: 'An interactive birthday website I designed and built for a close friend.',
+    description: 'Turns a close friend’s birthday into a camera full of memories to explore.',
     href: 'https://carotportfolio.notion.site/Carot-s-Memories-Camera-An-Interactive-Birthday-Experience-b36215c3a89082ea839601eac989f04d',
     video: '/media/carots-memories-camera.mp4',
     poster: cameraPoster,
@@ -73,18 +75,20 @@ export const projects: Project[] = [
   {
     title: 'YOUtopia',
     tags: ['Project Manager', 'AR & 3D'],
-    description: 'An AR treasure hunt for Snap Spectacles that turns the nature around you into items for building your own utopia.',
-    href: 'https://carotportfolio.notion.site/', // no write-up yet: Notion home for now
+    description: 'Turns the nature around you into an AR treasure hunt where you build your own utopia.',
+    href: 'https://carotportfolio.notion.site/YOUtopia-3b8215c3a89080c08f9be57f88c20180',
+    video: '/media/youtopia.mp4',
     poster: youtopiaPoster,
-    mediaAlt: 'YOUtopia in Spectacles: a purple jellyfish and an orange fish floating in a hallway, with Hunt and Your Chest buttons.',
+    mediaAlt: 'YOUtopia in Spectacles: a purple jellyfish and an orange fish floating in a room.',
     mediaStyle: 'cover',
-    mediaPosition: '50% 30%',
   },
   {
     title: 'Voice Note Drop',
     tags: ['Hackathon', 'AR'],
-    description: 'An AR experience for SPECS where you can leave a note anywhere, and others can find it in the exact same spot later to reply or react.',
-    href: 'https://carotportfolio.notion.site/', // no write-up yet: Notion home for now
+    description: 'Lets you leave a voice note in a real place for someone else to find later.',
+    href: '/media/voice-note-drop-full.mp4',
+    fullVideo: '1280x736',
+    video: '/media/voice-note-drop.mp4',
     poster: voiceNotePoster,
     mediaAlt: 'Voice Note Drops in AR: a city street with floating Leave a Message and Discover buttons.',
     mediaStyle: 'cover',

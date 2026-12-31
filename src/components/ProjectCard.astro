@@ -11,8 +11,9 @@ const poster = project.poster
 ---
 <a
   class:list={['project-card', { 'project-card--small': small }]}
-  data-cursor="View project"
+  data-cursor={project.fullVideo ? 'Watch video' : 'View project'}
   href={project.href}
+  {...(project.fullVideo ? { 'data-video-open': true, 'data-video-size': project.fullVideo, 'aria-haspopup': 'dialog' } : {})}
   {...(project.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
 >
   <div
