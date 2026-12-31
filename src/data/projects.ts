@@ -38,7 +38,7 @@ export const projects: Project[] = [
     title: 'A Wish from Home',
     tags: ['UXUI & Visual', 'AR'],
     description: 'A Snapchat AR lens that helps Vietnamese immigrants far from home experience Tet anywhere.',
-    href: 'https://carotportfolio.notion.site/A-Wish-From-Home-3b8215c3a8908084a3edc4178aa6f4a4',
+    href: '/work/a-wish-from-home',
     video: '/media/a-wish-from-home.mp4',
     poster: wishPoster,
     mediaAlt: 'A Wish from Home lens demo: Nghi using the Tet lens in Snapchat.',

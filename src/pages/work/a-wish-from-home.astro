@@ -1,0 +1,672 @@
+---
+// A Wish From Home case study. Figma: Case Study page,
+// "Case study / A Wish From Home (story structure)" (871:664). Grammar fixed, sections renumbered.
+import { Image } from 'astro:assets';
+import '../../styles/case-study.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import snapcode from '../../assets/wish/snapcode.webp';
+import researchBoard from '../../assets/wish/research-board.webp';
+import ideasBoard from '../../assets/wish/ideas-board.webp';
+import holidays from '../../assets/wish/holidays.webp';
+import family from '../../assets/wish/family.webp';
+import food from '../../assets/wish/food.webp';
+import redEnvelopes from '../../assets/wish/red-envelopes.webp';
+import bauCua from '../../assets/wish/bau-cua.webp';
+import culturalFoods from '../../assets/wish/cultural-foods.webp';
+import priorityChart from '../../assets/wish/priority-chart.webp';
+import stepEnvelope from '../../assets/wish/step-envelope.webp';
+import stepFood from '../../assets/wish/step-food.webp';
+import gourd from '../../assets/wish/animal-gourd.webp';
+import gourdDice from '../../assets/wish/dice-gourd.webp';
+import deer from '../../assets/wish/animal-deer.webp';
+import deerDice from '../../assets/wish/dice-deer.webp';
+import shrimp from '../../assets/wish/animal-shrimp.webp';
+import shrimpDice from '../../assets/wish/dice-shrimp.webp';
+import crab from '../../assets/wish/animal-crab.webp';
+import crabDice from '../../assets/wish/dice-crab.webp';
+import fish from '../../assets/wish/animal-fish.webp';
+import fishDice from '../../assets/wish/dice-fish.webp';
+import rooster from '../../assets/wish/animal-rooster.webp';
+import roosterDice from '../../assets/wish/dice-rooster.webp';
+import chungCard from '../../assets/wish/food-chung.webp';
+import giayCard from '../../assets/wish/food-giay.webp';
+import tetCard from '../../assets/wish/food-tet.webp';
+import mutCard from '../../assets/wish/food-mut.webp';
+import melonCard from '../../assets/wish/food-melon.webp';
+import kumquatCard from '../../assets/wish/food-kumquat.webp';
+import teamGame from '../../assets/wish/team-game.webp';
+import teamCall from '../../assets/wish/team-call.webp';
+import IconFace from '../../assets/wish/icon-face.svg';
+import IconPeople from '../../assets/wish/icon-people.svg';
+import IconSend from '../../assets/wish/icon-send.svg';
+import FlowArrow from '../../assets/wish/flow-arrow.svg';
+import nextPoster from '../../assets/posters/fit-loop.jpg';
+
+const toc = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'brief', label: 'Brief' },
+  { id: 'problem', label: 'Problem' },
+  { id: 'research', label: 'Research' },
+  { id: 'inspiration', label: 'Inspiration' },
+  { id: 'decision', label: 'Decision' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'food-meanings', label: 'Food meanings' },
+  { id: 'showcase', label: 'Showcase' },
+  { id: 'impact', label: 'Impact' },
+];
+
+const pitchDeck = 'https://www.figma.com/proto/Gjbfee4IDbFwW0Qxf2VsLj/SLA-Final-Project?node-id=153-2&p=f&m=draw&scaling=contain&content-scaling=fixed&page-id=25%3A2&t=gwG251WSQ3G7WO0W-1';
+
+const meta = [
+  { label: 'Role', value: 'Project lead + 3D/2D assets' },
+  { label: 'Timeline', value: 'Jul – Aug 2026' },
+  { label: 'Platform', value: 'Snapchat Lens' },
+  { label: 'Context', value: 'Snap Lens Academy capstone' },
+];
+const team = [
+  { title: 'Nghi Tran (me)', text: 'Project lead, 3D + 2D assets, designer' },
+  { title: 'Steven Dang', text: 'Lead developer, designer' },
+  { title: 'Emily Tran', text: 'UX research lead, developer, designer' },
+];
+const stats = [
+  { n: '1.3M', text: 'Vietnamese immigrants live in the United States', src: 'Pew Research Center' },
+  { n: '43%', text: 'of people living abroad say holidays and festivals make them homesick', src: 'Remitly, 3,100 people surveyed' },
+];
+const questions = [
+  { title: 'What they miss', text: 'Food, games, traditions, holidays, or everyday life.' },
+  { title: 'What they keep', text: 'Which parts of Vietnamese culture they still continue in America.' },
+  { title: 'A day back in Vietnam', text: 'What they would do if they went back to Vietnam for a day.' },
+];
+const quotes = [
+  '“I miss the gathering events/cultures the most, like Tet and lucky money.”',
+  '“Nothing can feel like Tet with your family in Vietnam.”',
+  '“Food is the most memorable for me.”',
+  '“My dad became a good cook because Vietnamese food wasn’t available in America.”',
+  '“We went to relatives’ houses, played cards, played Bau Cua Ca Cop.”',
+  '“I gave my friends red envelopes with candies on Tet.”',
+];
+const themes = [
+  { img: holidays, alt: 'A family in red and blue ao dai laughing together under yellow apricot blossoms.', title: 'Holidays', text: 'Gathering events and traditions like Tet.' },
+  { img: family, alt: 'A big group of family and friends smiling around a table covered in drawings.', title: 'Family & friends', text: 'Celebrating together with loved ones.' },
+  { img: food, alt: 'A parent and two kids sharing a meal at a table.', title: 'Food', text: 'The dishes that make the holiday feel like home.' },
+];
+const traditions = [
+  { img: redEnvelopes, alt: 'An adult giving a red envelope to a smiling child.', title: 'Red envelopes', text: 'Lucky money given to loved ones.' },
+  { img: bauCua, alt: 'A Bau Cua Ca Cop board with six animals and coins on it.', title: 'Bau Cua Ca Cop', text: 'A dice game with 6 animals.' },
+  { img: culturalFoods, alt: 'Rice cakes wrapped in green leaves next to a bowl of sticky rice.', title: 'Cultural foods', text: 'Dishes shared during the holiday.' },
+];
+const flow = [
+  { title: 'Front camera: become the animal', steps: ['Tap the dice', 'See your animal', 'Wear its face filter', 'Flip the camera'] },
+  { title: 'Back camera: send the wish', steps: ['Get a red envelope', 'Open the card', 'Write your wish', 'Share it'] },
+];
+const whyAR = [
+  { icon: IconFace, title: 'You become the animal', text: 'Face and body tracking put you inside the game.' },
+  { icon: IconPeople, title: 'It connects generations', text: 'Kids and grandparents can bond over it on a phone.' },
+  { icon: IconSend, title: 'It’s easy to share', text: 'It lives on Snapchat, where lots of people already are.' },
+];
+const feedback = [
+  { title: 'Make it playful', text: 'Don’t just show the information. Let people tap and discover it.' },
+  { title: 'Go bigger and sillier', text: 'Wiggly tails and pincher glasses instead of subtle filters.' },
+  { title: 'Make it personal', text: 'People can write their own wish on the card.' },
+];
+// Figma "Roll experience pics/ video" (1002:2784): pick a dice face, see that filter
+const animals = [
+  { title: 'Gourd', img: gourd, dice: gourdDice, alt: 'The gourd filter: a big brown gourd with a face peeking out.' },
+  { title: 'Deer', img: deer, dice: deerDice, alt: 'The deer filter: antlers, pink ears, freckles, and a black nose.' },
+  { title: 'Shrimp', img: shrimp, dice: shrimpDice, alt: 'The shrimp filter: antennae, yellow whiskers, and an orange tail.', video: '/media/wish/animal-shrimp.mp4' },
+  { title: 'Crab', img: crab, dice: crabDice, alt: 'The crab filter: round red glasses with pincers on the sides.' },
+  { title: 'Fish', img: fish, dice: fishDice, alt: 'The fish filter: blue scales, fins, and floating bubbles.' },
+  { title: 'Rooster', img: rooster, dice: roosterDice, alt: 'The rooster filter: a red comb, a beak, and teal feathers.', video: '/media/wish/animal-rooster.mp4' },
+];
+const wishSteps = [
+  { img: stepEnvelope, alt: 'The lens in Snapchat: a big orange crab next to a red envelope, with a hand showing where to tap.', title: '1. Red envelope', text: 'Open the envelope for a surprise!' },
+  { video: '/media/wish/writing.mp4', poster: '/media/wish/writing-poster.jpg', alt: 'Typing Wish you luck on the card the crab is holding, then tapping the food to see what it means', title: '2. Write a wish', text: 'Personalize it for your loved ones.' },
+  { img: stepFood, alt: 'An open card that says Wish you luck, with a drawing of Bánh Giầy and a note about what it means.', title: '3. Learn the food', text: 'Tap the food to learn its meaning.' },
+];
+const foods = [
+  { title: 'Bánh Chưng', text: 'Gratitude and family', img: chungCard },
+  { title: 'Bánh Giầy', text: 'The sky and the heavens', img: giayCard },
+  { title: 'Bánh Tét', text: 'Harmony', img: tetCard },
+  { title: 'Mứt Tết', text: 'The flavors of life', img: mutCard },
+  { title: 'Watermelon', text: 'Good luck', img: melonCard },
+  { title: 'Kumquat', text: 'Prosperity', img: kumquatCard },
+];
+---
+<BaseLayout
+  title="A Wish From Home | Nghi Tran"
+  description="A Snapchat lens that helps Vietnamese immigrants feel less homesick during Tet. An AR case study by Nghi (Carot) Tran."
+  current="work"
+>
+  <div class="cs" id="top">
+    <aside class="cs-nav is-mini" aria-label="Case study sections">
+      <a class="cs-nav__back" href="/#work">Back to work</a>
+      <ol class="cs-nav__list">
+        {toc.map((t) => (
+          <li><a class="cs-nav__item" href={`#${t.id}`} data-toc={t.id}><span class="cs-nav__tick" aria-hidden="true"></span><span class="cs-nav__mark" aria-hidden="true"></span><span class="cs-nav__label">{t.label}</span></a></li>
+        ))}
+      </ol>
+      <div class="cs-nav__progress">
+        <span class="cs-nav__time">4 min read</span>
+        <span class="cs-nav__bar" aria-hidden="true"><span class="cs-nav__fill" data-progress></span></span>
+      </div>
+    </aside>
+
+    <article class="cs-main">
+      <!-- ---------- Overview ---------- -->
+      <section id="overview" class="cs-sec" aria-labelledby="cs-title">
+        <header class="cs-hero">
+          <h1 class="cs-hero__title" id="cs-title">A Wish From Home</h1>
+          <p class="cs-hero__tagline">Send a Tet wish to your loved ones, <span class="hl">even from thousands of miles away</span>.</p>
+          <ul class="cs-tags" aria-label="Tags">
+            <li class="cs-tag">AR</li>
+            <li class="cs-tag">3D modeling</li>
+            <li class="cs-tag">UXUI</li>
+          </ul>
+        </header>
+
+        <div class="cs-heromedia">
+          <div class="aw-hero">
+            <video src="/media/wish/front.mp4" poster="/media/wish/front-poster.jpg" width="540" height="960" muted loop playsinline preload="metadata" aria-label="Demo of the front camera: rolling the dice and turning into a shrimp" data-autoplay></video>
+            <video src="/media/wish/back.mp4" poster="/media/wish/back-poster.jpg" width="540" height="960" muted loop playsinline preload="metadata" aria-label="Demo of the back camera: opening a red envelope and writing a wish" data-autoplay></video>
+            <Image src={snapcode} alt="Snapcode for the A Wish From Home lens" width={320} loading="eager" class="aw-hero__code" />
+          </div>
+        </div>
+
+        <dl class="cs-meta">
+          {meta.map((m) => (
+            <div class="cs-meta__item"><dt>{m.label}</dt><dd>{m.value}</dd></div>
+          ))}
+        </dl>
+
+        <p class="cs-lead">A Snapchat lens that helps Vietnamese immigrants feel less homesick during Tet. It connects them with loved ones through personalized wishes and immerses them in Tet traditions and food.</p>
+
+        <ul class="cs-links">
+          <li><a href={pitchDeck} target="_blank" rel="noopener">Pitch deck<span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href="#showcase">Final pitch video</a></li>
+          <li class="aw-scan">Try the lens: scan the yellow code in Snapchat</li>
+        </ul>
+
+        <div class="cs-block">
+          <h2 class="cs-sub cs-sub--plain">Team</h2>
+          <div class="cs-points aw-three">
+            {team.map((p) => <div class="cs-point"><h3>{p.title}</h3><p>{p.text}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 01 Brief ---------- -->
+      <section id="brief" class="cs-sec" aria-labelledby="h-brief">
+        <header class="cs-head">
+          <p class="cs-eyebrow">01&nbsp; Brief</p>
+          <h2 class="cs-h" id="h-brief">Design a Snapchat lens that solves a problem for immigrants.</h2>
+        </header>
+        <p class="cs-lead">That was the brief for our Snap Lens Academy capstone. It was a big topic, so we took time to learn about it before picking a problem.</p>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">First, we learned about the topic</h3>
+          <p class="cs-lead">We looked at AR projects that tell real people’s stories, and wrote down what immigrants might struggle with, from language barriers and scams to identity and belonging. We also noted that keeping the focus on a smaller audience can help.</p>
+          <Image src={researchBoard} alt="Early research board: sticky notes about prior AR projects on the left, and questions to research more on the right, like what do you miss from your home country." widths={[800, 1600, 2080]} sizes="(max-width: 1023px) 100vw, 1040px" format="webp" loading="lazy" class="cs-img" />
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Then, we narrowed it down to 3 ideas</h3>
+          <p class="cs-lead">Nostalgic memories, parent and child relationships, and understanding the culture of a new country.</p>
+          <Image src={ideasBoard} alt="Ideas board: three big green notes for the three ideas, above a line that goes from storytelling and awareness to utility, with small notes and stickers along it." widths={[800, 1600, 2080]} sizes="(max-width: 1023px) 100vw, 1040px" format="webp" loading="lazy" class="cs-img" />
+        </div>
+
+        <div class="cs-point aw-text"><h3>We started with utility and ended up with play</h3><p>At first, we wanted to build something useful, like a legal document translator, a unit converter, or a guide to local resources. Then we realized that lenses and filters work best when they’re fun. Homesickness was the best problem to tackle with the medium we were given (a lens), so we went with it.</p></div>
+      </section>
+
+      <!-- ---------- 02 Problem ---------- -->
+      <section id="problem" class="cs-sec" aria-labelledby="h-problem">
+        <header class="cs-head">
+          <p class="cs-eyebrow">02&nbsp; Problem</p>
+          <h2 class="cs-h" id="h-problem">Holidays make homesickness hit harder.</h2>
+        </header>
+        <p class="cs-lead">We all have ties to Vietnam, and we know how much the distance hurts during Tet. Calls and FaceTime help, but they don’t feel like celebrating together.</p>
+        <div class="cs-grid2 aw-stats">
+          {stats.map((s) => (
+            <div class="cs-card cs-stat"><p class="cs-stat__n">{s.n}</p><p class="cs-stat__text">{s.text}</p><p class="cs-stat__src">{s.src}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 03 Research ---------- -->
+      <section id="research" class="cs-sec" aria-labelledby="h-research">
+        <header class="cs-head">
+          <p class="cs-eyebrow">03&nbsp; Research</p>
+          <h2 class="cs-h" id="h-research">What people miss most from home.</h2>
+        </header>
+        <p class="cs-lead">We interviewed 6 Vietnamese immigrants of all ages, from recent students to people who moved here decades ago. We also sent out a survey to hear from more people.</p>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Questions we asked</h3>
+          <div class="cs-points aw-three">
+            {questions.map((p) => <div class="cs-point"><h4>{p.title}</h4><p>{p.text}</p></div>)}
+          </div>
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">What people told us</h3>
+          <div class="cs-grid3">
+            {quotes.map((q) => (
+              <figure class="cs-card cs-quote"><span class="cs-quote__mark" aria-hidden="true">“</span><blockquote>{q}</blockquote></figure>
+            ))}
+          </div>
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Things that kept coming up throughout our research</h3>
+          <div class="cs-grid3 aw-pics">
+            {themes.map((t) => (
+              <div class="aw-pic"><Image src={t.img} alt={t.alt} width={660} format="webp" loading="lazy" /><div class="cs-point"><h4>{t.title}</h4><p>{t.text}</p></div></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 04 Inspiration ---------- -->
+      <section id="inspiration" class="cs-sec" aria-labelledby="h-inspiration">
+        <header class="cs-head">
+          <p class="cs-eyebrow">04&nbsp; Inspiration</p>
+          <h2 class="cs-h" id="h-inspiration">Tet traditions bring us together.</h2>
+        </header>
+        <p class="cs-lead">We built the lens around three traditions families share during Tet.</p>
+        <div class="cs-grid3 aw-pics">
+          {traditions.map((t) => (
+            <div class="aw-pic"><Image src={t.img} alt={t.alt} width={660} format="webp" loading="lazy" /><div class="cs-point"><h3>{t.title}</h3><p>{t.text}</p></div></div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ---------- 05 Decision ---------- -->
+      <section id="decision" class="cs-sec" aria-labelledby="h-decision">
+        <header class="cs-head">
+          <p class="cs-eyebrow">05&nbsp; Decision</p>
+          <h2 class="cs-h" id="h-decision">We turned a betting game into a wish.</h2>
+        </header>
+        <p class="cs-lead">Our first idea was to make the real game. You picked an animal, bet coins, and shook the bowl. We dropped it because it had a gambling side to it. Instead, we remade the game using the same dice animals and added other parts of Tet, like wishes and food.</p>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">How we planned the flow</h3>
+          {flow.map((f) => (
+            <div class="aw-flow">
+              <h4>{f.title}</h4>
+              <ol>
+                {f.steps.map((s, i) => <li>{i > 0 && <FlowArrow class="aw-flow__arrow" aria-hidden="true" />}<span>{s}</span></li>)}
+              </ol>
+            </div>
+          ))}
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Why does it work best as an AR lens on Snapchat?</h3>
+          <div class="cs-points aw-three">
+            {whyAR.map((p) => <div class="cs-point"><p.icon class="aw-icon" aria-hidden="true" /><h4>{p.title}</h4><p>{p.text}</p></div>)}
+          </div>
+        </div>
+
+        <div class="cs-block">
+          <p class="cs-lead">We had 3 weeks, so we sorted every feature by how much it mattered and how hard it was to build. That helped us see what the lens really needed and what was just nice to have.</p>
+          <Image src={priorityChart} alt="A chart of features on sticky notes. Up is high importance, right is hard to build. Important ones include six animal filters with face tracking, 3D animals, 2D foods, and audio. Extra filters, 3D animal animation, and smoke effects are low importance." widths={[600, 1047]} sizes="(max-width: 1023px) 100vw, 800px" format="webp" loading="lazy" class="cs-img aw-chart" />
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">After we finished the MVP, we did user testing and got some feedback to iterate on</h3>
+          <div class="cs-points aw-three">
+            {feedback.map((p) => <div class="cs-point"><h4>{p.title}</h4><p>{p.text}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 06 Experience ---------- -->
+      <section id="experience" class="cs-sec" aria-labelledby="h-experience">
+        <header class="cs-head">
+          <p class="cs-eyebrow">06&nbsp; Experience</p>
+          <h2 class="cs-h" id="h-experience">Roll an animal, write a wish, send it home.</h2>
+        </header>
+        <p class="cs-lead">The lens starts in the front camera and moves to the back camera to send your wish.</p>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Front camera: roll the dice</h3>
+          <p class="cs-lead">Tap to roll and get 1 of 6 animals from Bau Cua Ca Cop. You can roll again for a different one.</p>
+          <div class="aw-front">
+            <video class="aw-front__demo" src="/media/wish/front.mp4" poster="/media/wish/front-poster.jpg" width="540" height="960" muted loop playsinline preload="none" aria-label="Rolling three shrimp dice, then wearing shrimp antennae and a tail" data-autoplay></video>
+            <div class="aw-try" data-try>
+              <div class="aw-try__phone">
+                {animals.map((a, i) => (
+                  <div class:list={['aw-try__view', { 'is-on': i === 0 }]} data-view={i}>
+                    <Image src={a.img} alt={a.alt} width={690} format="webp" loading="lazy" />
+                    {a.video && <video src={a.video} muted loop playsinline preload="none" aria-hidden="true"></video>}
+                  </div>
+                ))}
+              </div>
+              <div class="aw-try__side">
+                <p class="aw-try__hint"><span class="is-hover">Hover over</span><span class="is-tap">Tap</span> the dice to try on each animal</p>
+                <div class="aw-try__picks" role="group" aria-label="Pick an animal">
+                  {animals.map((a, i) => (
+                    <button type="button" class="aw-pick" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={i}>
+                      <Image src={a.dice} alt="" width={128} format="webp" loading="lazy" />
+                      <span>{a.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cs-block">
+          <h3 class="cs-sub cs-sub--plain">Back camera: send a wish</h3>
+          <div class="cs-grid3 aw-steps">
+            {wishSteps.map((s) => (
+              <div class="aw-step">{s.video ? <video class="cs-img" src={s.video} poster={s.poster} width="540" height="1168" muted loop playsinline preload="none" aria-label={s.alt} data-autoplay></video> : <Image src={s.img!} alt={s.alt} widths={[390, 780]} sizes="(max-width: 767px) 260px, 270px" format="webp" loading="lazy" class="cs-img" />}<div class="cs-point"><h4>{s.title}</h4><p>{s.text}</p></div></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 07 Food meanings ---------- -->
+      <section id="food-meanings" class="cs-sec" aria-labelledby="h-food">
+        <header class="cs-head">
+          <p class="cs-eyebrow">07&nbsp; Food meanings</p>
+          <h2 class="cs-h" id="h-food">Each card is randomized, so you can learn something new with every roll.</h2>
+        </header>
+        <div class="aw-foods" data-foods>
+          <p class="aw-foods__hint"><span class="is-hover">Hover over</span><span class="is-tap">Tap</span> a card to see what the food means</p>
+          <ul>
+            {foods.map((f) => (
+              <li>
+                <button type="button" class="aw-food" aria-label={`${f.title}: ${f.text}`}>
+                  <Image src={f.img} alt="" width={363} format="webp" loading="lazy" />
+                  <span class="aw-food__meaning" aria-hidden="true">{f.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ---------- 08 Showcase ---------- -->
+      <section id="showcase" class="cs-sec" aria-labelledby="h-showcase">
+        <header class="cs-head">
+          <p class="cs-eyebrow">08&nbsp; Showcase</p>
+          <h2 class="cs-h" id="h-showcase">We pitched it on showcase day.</h2>
+        </header>
+        <p class="cs-lead">After 3 weeks of research and building, we shared A Wish From Home at our final project showcase.</p>
+        <video class="aw-pitch" src="/media/wish/pitch.mp4" poster="/media/wish/pitch-poster.jpg" width="1024" height="560" controls playsinline preload="none" aria-label="Our final pitch on showcase day, 4 and a half minutes, with sound"></video>
+        <div class="cs-grid2 aw-team">
+          <Image src={teamGame} alt="Our showcase booth: the A Wish From Home game board, with visitors dressed up as cats and tigers." width={1024} format="webp" loading="lazy" />
+          <Image src={teamCall} alt="A video call with Steven, Nghi, and Emily presenting the six wish cards." width={1024} format="webp" loading="lazy" />
+        </div>
+        <div class="cs-point"><h3>Our team</h3><p>Emily, Steven, and me on showcase day.</p></div>
+      </section>
+
+      <!-- ---------- 09 Impact ---------- -->
+      <section id="impact" class="cs-sec" aria-labelledby="h-impact">
+        <header class="cs-head">
+          <p class="cs-eyebrow">09&nbsp; Impact</p>
+          <h2 class="cs-h" id="h-impact">Final results</h2>
+        </header>
+        <div class="cs-grid2 aw-results">
+          <div class="cs-card aw-result"><h3>Snap’s CEO</h3><p>Evan Spiegel, and more than 50 others at Snap, watched our pitch</p></div>
+          <div class="cs-card aw-result"><h3>58K+ uses</h3><p>on Snapchat in just one month</p></div>
+        </div>
+        <p class="cs-lead">I had the opportunity to pitch our product to experienced people and learned how to give a professional speech that can touch people.</p>
+      </section>
+
+      <!-- ---------- Next project ---------- -->
+      <nav class="cs-next" aria-label="Next project">
+        <p class="cs-sub">Next project</p>
+        <a class="cs-next__card" href="/work/fit-loop" data-cursor="View project">
+          <span class="cs-next__media aw-next">
+            <video src="/media/fit-loop.mp4" poster={nextPoster.src} muted loop playsinline preload="none" aria-hidden="true" data-next-video></video>
+          </span>
+          <span class="cs-next__title">Fit Loop</span>
+        </a>
+        <a class="cs-next__top" href="#top">Back to top</a>
+      </nav>
+    </article>
+  </div>
+
+  <!-- any picture, bigger (same as the Transfer site map): click anywhere, the X, or Esc closes it -->
+  <div class="aw-zoom" role="dialog" aria-modal="true" aria-label="Picture, bigger" tabindex="-1" data-zoom hidden>
+    <div class="aw-zoom__box" data-zoom-box></div>
+    <button type="button" class="aw-zoom__close" aria-label="Close" data-note-close>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/case-study';
+  import { sfx } from '../../scripts/sfx';
+
+  // lens clips play only while they're on screen
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clips = document.querySelectorAll<HTMLVideoElement>('[data-autoplay]');
+  if (calm) clips.forEach((v) => { v.controls = true; });
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.25 });
+    clips.forEach((v) => io.observe(v));
+  }
+
+  // pictures: click one to see it big in the middle of the screen
+  const zoom = document.querySelector<HTMLElement>('[data-zoom]');
+  const box = document.querySelector<HTMLElement>('[data-zoom-box]');
+  if (zoom && box) {
+    const root = document.documentElement;
+    document.body.append(zoom); // outside <main>, so everything behind it can be switched off
+    const behind = [...document.body.children].filter((el) => el !== zoom && !/^(SCRIPT|STYLE)$/.test(el.tagName) && !el.matches('.star-cursor, .star-cursor__label')) as HTMLElement[];
+    let from: HTMLButtonElement | null = null;
+    const closeZoom = () => {
+      if (zoom.hidden) return;
+      sfx.noteClose();
+      zoom.hidden = true;
+      box.replaceChildren();
+      root.style.overflow = '';
+      document.body.style.paddingRight = '';
+      behind.forEach((el) => { el.inert = false; });
+      from?.focus({ preventScroll: true });
+    };
+    const openZoom = (btn: HTMLButtonElement, media: HTMLImageElement | HTMLVideoElement) => {
+      from = btn;
+      const big = document.createElement(media.tagName) as HTMLImageElement | HTMLVideoElement;
+      const w = Number(media.getAttribute('width'));
+      const h = Number(media.getAttribute('height'));
+      big.width = w;
+      big.height = h;
+      if (big instanceof HTMLVideoElement && media instanceof HTMLVideoElement) {
+        big.poster = media.poster;
+        big.muted = big.loop = big.playsInline = true;
+        big.setAttribute('aria-label', media.getAttribute('aria-label') ?? '');
+        if (calm) big.controls = true; else big.autoplay = true;
+      } else if (media instanceof HTMLImageElement) (big as HTMLImageElement).alt = media.alt;
+      big.src = media.getAttribute('src')!; // the full-size file, not the small one the page picked
+      box.style.setProperty('--w', `${Math.max(w, 480)}px`); // the Snapcode is small, so give it room to scan
+      box.style.setProperty('--ratio', String(w / h));
+      box.classList.toggle('is-board', media.matches('.cs-img:not(.aw-step *)'));
+      box.replaceChildren(big);
+      const bar = window.innerWidth - root.clientWidth; // keep the page from jumping when the scrollbar goes
+      root.style.overflow = 'hidden';
+      document.body.style.paddingRight = bar ? `${bar}px` : '';
+      behind.forEach((el) => { el.inert = true; });
+      zoom.hidden = false;
+      zoom.scrollTo(0, 0);
+      zoom.focus({ preventScroll: true });
+    };
+    document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('.aw-hero__code, img.cs-img, .aw-step video, .aw-pic img, .aw-team img').forEach((media) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aw-zoomin';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-label', `See it bigger: ${media.getAttribute('alt') ?? media.getAttribute('aria-label')}`);
+      media.replaceWith(btn);
+      btn.append(media);
+      btn.addEventListener('click', () => openZoom(btn, media));
+    });
+    zoom.addEventListener('click', closeZoom);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  // food cards on touch: tap one to open it, tap again (or another) to close it
+  const foodCards = [...document.querySelectorAll<HTMLElement>('.aw-food')];
+  foodCards.forEach((card) => card.addEventListener('click', () => {
+    if (matchMedia('(hover: hover)').matches) return;
+    const open = !card.classList.contains('is-on');
+    foodCards.forEach((c) => c.classList.toggle('is-on', c === card && open));
+  }));
+
+  // try on: hover, focus, or tap a dice to see that animal's filter
+  const tryOn = document.querySelector<HTMLElement>('[data-try]');
+  if (tryOn) {
+    const views = [...tryOn.querySelectorAll<HTMLElement>('[data-view]')];
+    const picks = [...tryOn.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    let on = 0;
+    let seen = false;
+    const play = () => views.forEach((view, i) => {
+      const v = view.querySelector('video');
+      if (!v) return;
+      if (i === on && seen && !calm) v.play().catch(() => {});
+      else v.pause();
+    });
+    const show = (i: number) => {
+      if (i === on) return;
+      on = i;
+      views.forEach((v, j) => v.classList.toggle('is-on', j === i));
+      picks.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      play();
+    };
+    picks.forEach((b, i) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      b.addEventListener('focus', () => show(i));
+      b.addEventListener('click', () => show(i));
+    });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); }).observe(tryOn);
+  }
+</script>
+
+<style>
+  /* hero: two lens clips and the snapcode on dark red (Figma 871:1093, #650909) */
+  .aw-hero { display: grid; grid-template-columns: 218fr 218fr 200fr; align-items: center; gap: 5%; padding: 3.6% 5.25%; border-radius: var(--radius-card); background: #650909; }
+  .aw-hero video, .aw-front video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius-card); }
+  .aw-hero__code { display: block; width: 100%; height: auto; }
+  .aw-scan { font-size: 16px; line-height: 24px; color: var(--color-text-muted); }
+
+  .aw-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aw-text { max-width: 760px; }
+  .aw-stats { gap: var(--space-5); }
+
+  .aw-pic { display: flex; flex-direction: column; gap: var(--space-4); }
+  .aw-pic img { display: block; width: 100%; height: auto; aspect-ratio: 251 / 229; object-fit: cover; border-radius: var(--radius-card); }
+
+  /* user flow */
+  .aw-flow { display: flex; flex-direction: column; gap: var(--space-3); }
+  .aw-flow h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .aw-flow ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
+  .aw-flow li { position: relative; }
+  .aw-flow li span { display: grid; place-items: center; min-height: 72px; padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-bg-surface); font-size: 16px; line-height: 24px; font-weight: 600; text-align: center; }
+  .aw-flow__arrow { position: absolute; left: -25px; top: 50%; translate: 0 -50%; }
+  .aw-icon { margin-bottom: var(--space-2); height: 28px; width: auto; align-self: flex-start; }
+
+  .aw-chart { width: min(800px, 100%); margin-inline: auto; }
+  /* demo phone + "try on" phone with dice buttons */
+  .aw-front { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: center; gap: var(--space-6); }
+  .aw-try { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: center; gap: var(--space-6); }
+  .aw-try__phone { position: relative; aspect-ratio: 460 / 974; overflow: hidden; border-radius: var(--radius-card); background: var(--color-bg-placeholder); }
+  .aw-try__view { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 0s 250ms; }
+  .aw-try__view.is-on { opacity: 1; visibility: visible; transition: opacity 250ms ease; }
+  .aw-try__view img, .aw-try__view video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+  .aw-try__side { display: flex; flex-direction: column; gap: var(--space-4); }
+  .aw-try__hint { font-size: 16px; line-height: 24px; color: var(--color-text-muted); }
+  .aw-try__hint .is-tap { display: none; }
+  .aw-try__picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+  .aw-pick { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 0; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; color: var(--color-text-muted); cursor: pointer; }
+  .aw-pick img { display: block; width: 100%; max-width: 88px; height: auto; padding: var(--space-2); border-radius: var(--radius-md); background: var(--white); border: 1px solid var(--color-border-default); transition: rotate 250ms ease; }
+  .aw-pick:hover img { rotate: -4deg; }
+  .aw-pick[aria-pressed='true'] { color: var(--color-text-primary); font-weight: 600; }
+  .aw-pick[aria-pressed='true'] img { border-color: transparent; outline: 3px solid var(--color-accent-yellow); }
+  .aw-pick:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 4px; border-radius: var(--radius-md); }
+  @media (hover: none) { .aw-try__hint .is-hover { display: none; } .aw-try__hint .is-tap { display: inline; } }
+  @media (prefers-reduced-motion: reduce) { .aw-try__view, .aw-pick img { transition: none; } .aw-pick:hover img { rotate: none; } }
+  .aw-steps { width: min(858px, 100%); margin-inline: auto; }
+  .aw-step video { display: block; width: 100%; height: auto; aspect-ratio: 780 / 1691; object-fit: cover; }
+  .aw-step { display: flex; flex-direction: column; gap: var(--space-4); }
+
+  /* food cards: hover one and "Write a wish to send" becomes the food's meaning */
+  .aw-foods { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); }
+  .aw-foods__hint { font-size: 16px; line-height: 24px; color: var(--color-text-muted); text-align: center; }
+  .aw-foods__hint .is-tap { display: none; }
+  .aw-foods ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); width: min(720px, 100%); }
+  .aw-food { position: relative; display: block; width: 100%; padding: 6px; border: 0; border-radius: 20px; background: var(--white); font: inherit; color: inherit; cursor: pointer; transition: scale 450ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .aw-food img { display: block; width: 100%; height: auto; border: 1.5px solid var(--color-accent-yellow); border-radius: 14px; }
+  .aw-food__meaning { position: absolute; left: 12px; right: 12px; top: 26%; height: 26%; display: grid; place-items: center; background: var(--white); font-size: 20px; line-height: 28px; font-weight: 700; color: var(--color-accent-orange-hover); text-align: center; opacity: 0; transition: opacity 200ms ease; }
+  .aw-food.is-on, .aw-food:focus-visible { z-index: 1; scale: 1.1; }
+  .aw-food.is-on .aw-food__meaning, .aw-food:focus-visible .aw-food__meaning { opacity: 1; }
+  .aw-food:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 3px; }
+  @media (hover: none) { .aw-foods__hint .is-hover { display: none; } .aw-foods__hint .is-tap { display: inline; } }
+  @media (hover: hover) {
+    .aw-food:hover { z-index: 1; scale: 1.1; }
+    .aw-food:hover .aw-food__meaning { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .aw-food, .aw-food__meaning { transition: none; } .aw-food:is(:hover, :focus-visible, .is-on) { scale: 1; } }
+
+  .aw-results { gap: var(--space-5); }
+  .aw-result { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); background: var(--color-bg-highlight); }
+  .aw-result h3 { font-size: 62px; line-height: 80px; font-weight: 700; color: var(--color-accent-orange-hover); }
+  .aw-result p { font-size: 20px; line-height: 28px; font-weight: 600; }
+
+  .aw-pitch { display: block; width: 100%; height: auto; aspect-ratio: 1024 / 560; border-radius: var(--radius-card); background: var(--color-bg-inverse); }
+  .aw-pitch:focus-visible { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 4px; }
+  .aw-team { gap: var(--space-6); }
+  .aw-team img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-card); }
+  .aw-next { overflow: hidden; }
+  .aw-next video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* click to zoom (the buttons and the big picture are added by the script) */
+  :global(.aw-zoomin) { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  :global(.aw-zoomin:focus-visible) { outline: 2px solid var(--color-accent-orange-hover); outline-offset: 4px; border-radius: var(--radius-md); }
+  .aw-zoom { position: fixed; inset: 0; z-index: 100; display: flex; overflow: auto; overscroll-behavior: contain; padding: var(--space-7); background: color-mix(in srgb, var(--color-bg-inverse) 70%, transparent); cursor: zoom-out; outline: none; animation: aw-zoom-fade 200ms ease-out; }
+  .aw-zoom[hidden] { display: none; }
+  .aw-zoom__box { flex: none; width: min(var(--w), 100%, (100dvh - 2 * var(--space-7)) * var(--ratio)); margin: auto; animation: aw-zoom-in 250ms ease-out; }
+  .aw-zoom__box :global(:is(img, video)) { display: block; width: 100%; height: auto; border-radius: var(--radius-md); background: var(--color-bg-page); }
+  .aw-zoom__close { position: fixed; top: var(--space-4); right: var(--space-5); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-bg-page); color: var(--color-text-primary); cursor: pointer; }
+  @keyframes aw-zoom-fade { from { opacity: 0; } }
+  @keyframes aw-zoom-in { from { transform: scale(0.94); } }
+  @media (prefers-reduced-motion: reduce) { .aw-zoom, .aw-zoom__box { animation: none; } }
+
+  @media (max-width: 1200px) { .aw-result h3 { font-size: 48px; line-height: 58px; } }
+  @media (max-width: 1023px) {
+    .aw-front { grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-5); }
+    .aw-try { grid-template-columns: 185px minmax(0, 1fr); gap: var(--space-5); }
+  }
+  @media (max-width: 767px) {
+    .aw-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding: var(--space-4); }
+    .aw-hero video { border-radius: 20px; }
+    .aw-hero :global(.aw-zoomin) { grid-column: 1 / -1; width: 140px; margin-inline: auto; }
+    .aw-zoom { padding: var(--space-9) var(--space-4) var(--space-4); }
+    .aw-zoom__box { width: min(var(--w), 100%, (100dvh - var(--space-9) - var(--space-4)) * var(--ratio)); }
+    .aw-zoom__box.is-board { width: 900px; } /* bigger than the phone, so you can drag around and read it */
+    .aw-three, .aw-front { grid-template-columns: minmax(0, 1fr); }
+    .aw-stats { gap: var(--space-4); }
+    .aw-pics, .aw-steps { gap: var(--space-7); }
+    .aw-front { gap: var(--space-7); }
+    .aw-front__demo, .aw-try__phone { width: 240px !important; margin-inline: auto; }
+    .aw-try { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+    .aw-try__hint { text-align: center; }
+    .aw-foods ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+    .aw-food__meaning { font-size: 16px; line-height: 24px; }
+    .aw-food.is-on { scale: 1.05; }
+    .aw-results { gap: var(--space-4); }
+    .aw-result { padding: var(--space-5); }
+    .aw-result h3 { font-size: 40px; line-height: 48px; }
+    .aw-step .cs-img { width: 260px; margin-inline: auto; }
+    .aw-team { gap: var(--space-4); }
+    .aw-flow ol { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+    .aw-flow li span { min-height: 56px; }
+    .aw-flow__arrow { left: 50%; top: calc(var(--space-7) / -2); translate: -50% -50%; rotate: 90deg; }
+  }
+</style>

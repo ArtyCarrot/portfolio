@@ -111,6 +111,11 @@ html { scroll-behavior: smooth; }
 /* opened while reading: it sits over the edge of the centered column, so give it a white card */
 .cs-nav { z-index: 5; border-radius: 20px; transition: background-color 200ms ease-out, box-shadow 200ms ease-out; }
 .cs-nav.is-mini { padding-left: var(--space-4); }
+/* closed: only the dashes take the mouse, so the invisible part never blocks what's under it */
+.cs-nav.is-mini:not(:hover):not(:focus-within) {
+  clip-path: inset(0 calc(100% - var(--space-8)) 0 0);
+  transition: background-color 200ms ease-out, box-shadow 200ms ease-out, clip-path 0s 450ms;
+}
 .cs-nav.is-mini:is(:hover, :focus-within) { background: var(--color-bg-page); box-shadow: 0 12px 40px rgb(17 17 17 / 0.1); }
 
 /* ---------- shared type ---------- */
