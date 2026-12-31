@@ -612,7 +612,7 @@ const FLOATING = 4; // the first 4 float around the hello, then join the grid
     }
     .is-floaty .slot:not(.slot--still):hover :global(.project-card),
     .is-floaty .slot:not(.slot--still):focus-within :global(.project-card) { rotate: 0deg; }
-    .slot :global(.project-card:hover), .slot :global(.project-card:focus-visible) {
+    .slot :global(.project-card:not(.project-card--soon):hover), .slot :global(.project-card:focus-visible) {
       box-shadow: inset 0 0 0 4px var(--color-accent-yellow), 0 16px 40px rgb(0 0 0 / 0.14);
     }
     .slot :global(.media) { border-radius: 22px; }

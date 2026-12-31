@@ -8,13 +8,14 @@ const { project, eager = false, small = false } = Astro.props;
 const poster = project.poster
   ? await getImage({ src: project.poster, format: 'webp', width: 1104, quality: 75 })
   : undefined;
+const Card = project.href ? 'a' : 'div'; // no link yet = coming soon
 ---
-<a
-  class:list={['project-card', { 'project-card--small': small }]}
-  data-cursor={project.fullVideo ? 'Watch video' : 'View project'}
+<Card
+  class:list={['project-card', { 'project-card--small': small, 'project-card--soon': !project.href }]}
+  data-cursor={!project.href ? 'Coming soon' : project.fullVideo ? 'Watch video' : 'View project'}
   href={project.href}
   {...(project.fullVideo ? { 'data-video-open': true, 'data-video-size': project.fullVideo, 'aria-haspopup': 'dialog' } : {})}
-  {...(project.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+  {...(project.href?.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
 >
   <div
     class:list={['media', `media--${project.mediaStyle}`]}
@@ -42,7 +43,7 @@ const poster = project.poster
     </ul>
   </div>
   <p class="description">{project.description}</p>
-</a>
+</Card>
 
 <script>
   // Card videos stay on their poster and only play while you hover (or keyboard-focus) the card.
@@ -104,6 +105,8 @@ const poster = project.poster
     transform: scale(1.025);
   }
   .project-card:active { transform: scale(1.01); transition-duration: 120ms; }
+  /* coming soon: nothing to open yet, so it doesn't act like a button */
+  .project-card--soon, .project-card--soon:hover, .project-card--soon:active { box-shadow: none; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     .project-card,
     .project-card:hover,

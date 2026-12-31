@@ -5,12 +5,15 @@ import transferPoster from '../assets/posters/transfer-resource-website.jpg';
 import cameraPoster from '../assets/posters/carots-memories-camera.jpg';
 import youtopiaPoster from '../assets/posters/youtopia.jpg';
 import voiceNotePoster from '../assets/posters/voice-note-drop.jpg';
+import namiPoster from '../assets/posters/nami-website-redesign.png';
+import applePhotosPoster from '../assets/posters/apple-photos-duplicates.png';
 
 export interface Project {
   title: string;
   tags: [string, string];
   description: string;
-  href: string; // for now: the Notion write-up. Switch to /work/<slug> once case study pages exist.
+  /** case study page, Notion write-up, or video. Leave it out for coming soon projects: the card isn't clickable */
+  href?: string;
   video?: string;
   poster?: ImageMetadata;
   /** card opens its video big instead of a page: href is the video, this is its size, e.g. '1280x736' */
@@ -91,6 +94,22 @@ export const projects: Project[] = [
     video: '/media/voice-note-drop.mp4',
     poster: voiceNotePoster,
     mediaAlt: 'Voice Note Drops in AR: a city street with floating Leave a Message and Discover buttons.',
+    mediaStyle: 'cover',
+  },
+  {
+    title: 'NAMI Website Redesign',
+    tags: ['Website redesign', 'Coming soon'],
+    description: 'A redesign of the National Alliance on Mental Illness website.',
+    poster: namiPoster,
+    mediaAlt: 'NAMI, National Alliance on Mental Illness, white logo on blue.',
+    mediaStyle: 'cover',
+  },
+  {
+    title: 'Apple Photos Duplicates',
+    tags: ['Feature redesign', 'Coming soon'],
+    description: 'A redesign of the duplicates feature in Apple Photos.',
+    poster: applePhotosPoster,
+    mediaAlt: 'The Apple Photos icon next to an iPhone showing the Duplicates album.',
     mediaStyle: 'cover',
   },
 ];

@@ -154,6 +154,8 @@ const links = [
   .logo-wrap { position: relative; display: inline-flex; }
   /* sits right on the small carrot (18x36); the circle is drawn a little bigger, like Figma's 40x46 */
   .crayon-spot--logo { position: absolute; left: 0; top: 50%; width: 18px; height: 36px; transform: translateY(-50%); --mark-inset: -5px -11px; }
+  /* the mark sits on top of the logo: let clicks through to the link unless the crayon is out */
+  :global(html:not([data-crayon])) .crayon-spot--logo { pointer-events: none; }
   .logo { display: inline-flex; padding: var(--space-2); margin-left: calc(-1 * var(--space-2)); transition: transform 200ms ease-out; }
   .logo:hover, .logo:focus-visible { transform: rotate(-6deg); }
 
@@ -297,7 +299,8 @@ const links = [
   .is-compact.is-scrolled .site-header { background: var(--color-bg-surface); box-shadow: 0 4px 20px rgb(0 0 0 / 0.1); }
   .is-compact.is-resting .site-header { opacity: 0; transform: translateY(calc(-1 * var(--nav-slide))); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .is-compact .site-header { transition: none; } }
-  .is-compact .logo { padding: var(--space-1) 0; margin: 0; }
+  .is-compact .logo { position: relative; padding: var(--space-1) 0; margin: 0; }
+  .is-compact .logo::before { content: ''; position: absolute; inset: 0 -13px; } /* 44px wide tap area */
   .is-compact .header-end { gap: var(--space-1); }
   .is-compact nav a, .is-compact .sound-toggle, .is-compact .mail-link {
     margin: 0;
